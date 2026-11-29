@@ -130,6 +130,13 @@ export function ReconciliacaoTab() {
           })
           reconciled++
         } else {
+          // Sem data válida o create gravava date vazio e a linha aparecia como
+          // "invalid date" na tela. Aqui a linha inválida é recusada, não gravada.
+          const dataValida = /^\d{4}-\d{2}-\d{2}$/.test(String(m.row.date || '').trim())
+          if (!dataValida) {
+            errors++
+            continue
+          }
           await pb.collection('v1_transactions').create({
             description: m.row.description,
             amount: m.row.amount,

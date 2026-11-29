@@ -68,7 +68,10 @@ function parseDate(str: string): string {
       return `${y.length === 2 ? '20' + y : y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`
     }
   }
-  return s
+  // Data não reconhecida virava a string bruta ('25 DEZ', 'N/A', '') e o registro
+  // entrava no banco sem data válida — origem do "invalid date" na tela.
+  // Agora devolve vazio, e o filtro de parseRowsWithMapping descarta a linha.
+  return ''
 }
 
 export function parseCSVWithMapping(

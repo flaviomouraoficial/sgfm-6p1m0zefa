@@ -418,9 +418,15 @@ export default function CRM() {
                           </CardHeader>
                           <CardContent className="p-3 pt-2">
                             <p className="text-xs text-muted-foreground">{deal.clientName}</p>
-                            <p className="text-sm font-bold text-primary mt-1">
-                              {formatCurrency(deal.value)}
-                            </p>
+                            {(deal.value ?? 0) > 0 ? (
+                              <p className="text-sm font-bold text-primary mt-1">
+                                {formatCurrency(deal.value)}
+                              </p>
+                            ) : (
+                              <p className="text-[11px] font-medium text-muted-foreground/70 mt-1">
+                                valor na proposta
+                              </p>
+                            )}
                             {dealProposals.length > 0 && (
                               <div className="flex items-center gap-1.5 text-[10px] text-primary-foreground font-medium mt-2 bg-primary/90 w-max px-2 py-0.5 rounded border border-primary">
                                 <FileText className="w-3 h-3" /> {dealProposals.length} propostas
@@ -473,13 +479,28 @@ export default function CRM() {
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               />
             </div>
-            <Input
-              type="number"
-              placeholder="Valor (R$)"
-              value={formData.value || ''}
-              onChange={(e) => setFormData({ ...formData, value: Number(e.target.value) })}
-              required
-            />
+            {/* Valor é opcional e só faz sentido no estágio Proposta.
+                A regra é: contato de prospecção nasce sem valor; o número entra
+                quando o negócio vira Proposta, digitado manualmente. */}
+            <div className="space-y-1.5">
+              <Input
+                type="number"
+                min={0}
+                step="0.01"
+                placeholder={
+                  formData.stage === 'proposal' || formData.stage === 'won'
+                    ? 'Valor da proposta (R$)'
+                    : 'Valor (R$) — opcional, preencha na proposta'
+                }
+                value={formData.value || ''}
+                onChange={(e) => setFormData({ ...formData, value: Number(e.target.value) })}
+              />
+              {formData.value > 0 && (
+                <p className="text-[11px] text-muted-foreground pl-1">
+                  {formatCurrency(formData.value)}
+                </p>
+              )}
+            </div>
             <Select
               value={formData.stage}
               onValueChange={(v: Deal['stage']) => setFormData({ ...formData, stage: v })}

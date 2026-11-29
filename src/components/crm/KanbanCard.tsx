@@ -17,10 +17,13 @@ interface Props {
 }
 
 export function KanbanCard({ lead, onEdit, onDelete }: Props) {
-  const isOverdue = new Date(lead.targetDate).getTime() < new Date().getTime()
+  // targetDate pode não existir (o negócio nasce sem data de follow-up). Sem esta
+  // guarda, `new Date(undefined).getTime()` é NaN e o card mostra data inválida.
+  const temData = Boolean(lead.targetDate)
+  const quando = temData ? new Date(lead.targetDate).getTime() : NaN
+  const isOverdue = temData && quando < new Date().getTime()
   const isApproaching =
-    !isOverdue &&
-    new Date(lead.targetDate).getTime() - new Date().getTime() < 3 * 24 * 60 * 60 * 1000
+    temData && !isOverdue && quando - new Date().getTime() < 3 * 24 * 60 * 60 * 1000
 
   return (
     <Card
@@ -66,16 +69,29 @@ export function KanbanCard({ lead, onEdit, onDelete }: Props) {
           </div>
         </div>
 
-        <div className="text-xs font-bold text-primary/90 bg-primary/5 inline-block px-1.5 py-0.5 rounded">
-          R$ {lead.value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-        </div>
+        {/* Valor só aparece quando existe. Contato de prospecção nasce sem valor:
+            cravar um número fazia o funil inteiro somar quantia inventada.
+            O valor entra quando a proposta é elaborada. */}
+        {(lead.value ?? 0) > 0 ? (
+          <div className="text-xs font-bold text-primary/90 bg-primary/5 inline-block px-1.5 py-0.5 rounded">
+            R$ {Number(lead.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+          </div>
+        ) : (
+          <div className="text-[10px] font-medium text-muted-foreground/70 bg-muted/40 inline-block px-1.5 py-0.5 rounded">
+            valor na proposta
+          </div>
+        )}
 
         <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-2 border-t border-border/50">
           <div className="flex items-center">
             <Calendar className="w-3 h-3 mr-1 opacity-70" />
-            <span className={cn(isOverdue && 'text-destructive font-bold')}>
-              {new Date(lead.targetDate).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
-            </span>
+            {temData ? (
+              <span className={cn(isOverdue && 'text-destructive font-bold')}>
+                {new Date(lead.targetDate).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
+              </span>
+            ) : (
+              <span className="italic opacity-60">sem data</span>
+            )}
           </div>
 
           <div className="flex items-center space-x-2.5 opacity-0 group-hover:opacity-100 transition-opacity">

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T13:19:58.975Z",
+  "generatedAt": "2026-11-29T13:54:32.408Z",
   "collections": [
     {
       "name": "users",
@@ -800,6 +800,18 @@
           "required": false,
           "system": false,
           "collectionRef": "v1_empresas"
+        },
+        {
+          "name": "classification",
+          "type": "select",
+          "required": false,
+          "system": false,
+          "selectValues": [
+            "Receita de Venda",
+            "Despesa Operacional",
+            "Imposto",
+            "Investimento"
+          ]
         }
       ],
       "indexes": [

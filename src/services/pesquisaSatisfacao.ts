@@ -20,11 +20,6 @@ export interface RegistroTexto {
   conteudo: string
 }
 
-export interface SugestoesCrm {
-  empresas: string[]
-  projetos: string[]
-}
-
 export interface TextosFormulario {
   titulo_abertura: string
   texto_abertura: string
@@ -218,4 +213,3 @@ export const pesquisaService = {
 }
 
 export { chaveProjeto }
-export type { SugestoesCrm }

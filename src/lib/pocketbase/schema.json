@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T18:12:02.210Z",
+  "generatedAt": "2026-12-01T18:26:13.055Z",
   "collections": [
     {
       "name": "users",
@@ -6194,7 +6194,7 @@
         "list": "@request.auth.id != \"\"",
         "view": "@request.auth.id != \"\"",
         "create": "",
-        "update": null,
+        "update": "@request.auth.role = 'admin'",
         "delete": "@request.auth.id != \"\""
       },
       "fields": [
@@ -6443,6 +6443,13 @@
           "type": "number",
           "required": false,
           "system": false
+        },
+        {
+          "name": "criado_em",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
         }
       ],
       "indexes": []

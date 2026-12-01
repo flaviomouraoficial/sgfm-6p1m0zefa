@@ -10,7 +10,7 @@ migrate(
     const col = app.findCollectionByNameOrId('v1_pesquisa_respostas')
     // idempotente: só adiciona o campo se ainda não existir
     if (!col.fields.getByName('criado_em')) {
-      col.fields.add(new AutoDateField({ name: 'criado_em', onCreate: true, onUpdate: false }))
+      col.fields.add(new AutodateField({ name: 'criado_em', onCreate: true, onUpdate: false }))
     }
     col.updateRule = "@request.auth.role = 'admin'"
     app.save(col)

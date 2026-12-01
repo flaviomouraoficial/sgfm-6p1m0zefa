@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T18:26:13.055Z",
+  "generatedAt": "2026-12-01T18:38:20.440Z",
   "collections": [
     {
       "name": "users",
@@ -6195,7 +6195,7 @@
         "view": "@request.auth.id != \"\"",
         "create": "",
         "update": "@request.auth.role = 'admin'",
-        "delete": "@request.auth.id != \"\""
+        "delete": "@request.auth.role = 'admin'"
       },
       "fields": [
         {

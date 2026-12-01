@@ -38,6 +38,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { pesquisaService } from '@/services/pesquisaSatisfacao'
 import { exportToCSV } from '@/lib/utils'
+import ListaAvaliacoes from '@/components/pesquisa/ListaAvaliacoes'
 import {
   alertas,
   AgregadoItem,
@@ -224,6 +225,21 @@ export default function PainelPesquisaSatisfacao() {
   const projetos = useMemo(() => porProjeto(filtradas), [filtradas])
   const alertasLista = useMemo(() => alertas(filtradas), [filtradas])
   const frageis = useMemo(() => projetosUmRespondente(projetos), [projetos])
+
+  // Exclusão: remove da lista local imediatamente (a lista e todos os agregados
+  // do painel derivam de "respostas" e refletem a remoção na hora) e recarrega
+  // do backend para confirmar o estado real.
+  const aoExcluirAvaliacao = useCallback(
+    async (id: string) => {
+      setRespostas((prev) => prev.filter((r) => r.id !== id))
+      try {
+        await carregar()
+      } catch {
+        // carregar já trata e exibe o erro no painel
+      }
+    },
+    [carregar],
+  )
 
   const empresas = useMemo(
     () => Array.from(new Set(respostas.map((r) => r.empresa || '').filter(Boolean))).sort(),
@@ -490,6 +506,9 @@ export default function PainelPesquisaSatisfacao() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Lista administrativa de avaliações — permite excluir individualmente */}
+          <ListaAvaliacoes respostas={respostas} aoExcluir={aoExcluirAvaliacao} />
 
           {/* Cartões de topo com metas */}
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">

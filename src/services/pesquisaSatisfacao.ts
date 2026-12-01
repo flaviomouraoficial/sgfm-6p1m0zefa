@@ -114,6 +114,11 @@ export const pesquisaService = {
     return rec.id
   },
 
+  /** Exclui uma avaliação (somente admin — regra do banco exige role admin). */
+  async excluirResposta(id: string): Promise<void> {
+    await pb.collection(COLECAO).delete(id)
+  },
+
   /** Metas detalhadas (linhas brutas) — usada pela gestão de metas. */
   async listarMetas(): Promise<MetasFormulario> {
     let recs: any[] = []

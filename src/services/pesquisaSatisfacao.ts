@@ -60,7 +60,11 @@ export const TEXTOS_PADRAO: TextosFormulario = {
 const CHAVES_LEGADAS: Record<string, string> = {
   abertura_titulo: 'titulo_abertura',
   abertura_texto: 'texto_abertura',
-  instrucao_etapa2: 'instrucao_notas',
+}
+
+// Chave canônica → chave esperada pela página pública /pesquisa
+const CHAVES_PUBLICO: Record<string, string> = {
+  instrucao_notas: 'instrucao_etapa2',
 }
 
 const CAMPOS_META = ['media_geral_alvo', 'indice_recomendacao_alvo', 'pct_9_10_alvo'] as const
@@ -192,11 +196,14 @@ export const pesquisaService = {
     const recs = (await pb.collection(COLECAO_TEXTOS).getFullList({
       requestKey: null,
     })) as any[]
-    return recs.map((r: any) => ({
-      id: r.id,
-      chave: CHAVES_LEGADAS[r.chave] || r.chave,
-      conteudo: r.conteudo,
-    })) as RegistroTexto[]
+    return recs.map((r: any) => {
+      const canonica = CHAVES_LEGADAS[r.chave] || r.chave
+      return {
+        id: r.id,
+        chave: CHAVES_PUBLICO[canonica] || canonica,
+        conteudo: r.conteudo,
+      }
+    }) as RegistroTexto[]
   },
 
   async salvarTexto(id: string, conteudo: string): Promise<void> {

@@ -19,7 +19,6 @@ import {
   ORIGENS_CONTATO,
   OPCOES_DEPOIMENTO,
   OPCOES_CONTATO,
-  OPCAO_NA,
   type CampoItem,
   type Nota,
 } from '@/lib/pesquisa-satisfacao'
@@ -164,7 +163,11 @@ function NotaEscala({
   )
 }
 
-export default function PesquisaSatisfacaoForm() {
+export default function PesquisaSatisfacaoForm({
+  modoPrevisualizacao = false,
+}: {
+  modoPrevisualizacao?: boolean
+}) {
   const [etapa, setEtapa] = useState(0)
   const [form, setForm] = useState<FormState>(FORM_VAZIO)
   const [textos, setTextos] = useState<Textos>(TEXTOS_PADRAO)
@@ -291,6 +294,10 @@ export default function PesquisaSatisfacaoForm() {
 
   const gravar = async () => {
     setErro(null)
+    if (modoPrevisualizacao) {
+      setProtocolo('PRÉ-VISUALIZAÇÃO')
+      return
+    }
     setGravando(true)
     try {
       const payload: Record<string, unknown> = {
@@ -350,6 +357,11 @@ export default function PesquisaSatisfacaoForm() {
             <p className="text-2xl font-mono font-bold text-center py-3 border rounded-md bg-muted">
               {protocolo}
             </p>
+            {modoPrevisualizacao && (
+              <Button variant="outline" onClick={() => setProtocolo(null)} className="w-full">
+                Voltar ao início da pré-visualização
+              </Button>
+            )}
           </CardContent>
         </Card>
       </div>

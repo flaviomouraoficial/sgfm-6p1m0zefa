@@ -15,11 +15,13 @@ import { OnboardingTour } from '@/components/OnboardingTour'
 const Login = lazy(() => import('@/pages/Login'))
 const Index = lazy(() => import('@/pages/Index'))
 const PublicAssessment = lazy(() => import('@/pages/PublicAssessment'))
+const PesquisaSatisfacaoPage = lazy(() => import('@/pages/PesquisaSatisfacao'))
 const DiscAdmin = lazy(() => import('@/pages/admin/disc/DiscAdmin'))
 const DiscResults = lazy(() => import('@/pages/admin/disc/DiscResults'))
 const DiscAdminReport = lazy(() => import('@/pages/admin/disc/DiscAdminReport'))
 const PublicDisc = lazy(() => import('@/pages/PublicDisc'))
 const AssessmentAdmin = lazy(() => import('@/pages/AssessmentAdmin'))
+const PesquisaAdmin = lazy(() => import('@/pages/PesquisaAdmin'))
 const AssessmentReport = lazy(() => import('@/pages/AssessmentReport'))
 const Agenda = lazy(() => import('@/pages/Agenda'))
 const CRM = lazy(() => import('@/pages/CRM'))
@@ -596,6 +598,7 @@ export default function App() {
 
               <Route path="/assessment/:slug" element={<PublicAssessment />} />
               <Route path="/disc/:token" element={<PublicDisc />} />
+              <Route path="/pesquisa" element={<PesquisaSatisfacaoPage />} />
               <Route path="/privacidade" element={<Privacidade />} />
 
               <Route path="/portal/login" element={<Navigate to="/login" replace />} />
@@ -664,6 +667,7 @@ export default function App() {
                 <Route path="central-relatorios" element={<CentralRelatorios />} />
                 <Route path="calculadora" element={<Calculadora />} />
                 <Route path="orcamentos" element={<OrcamentosPage />} />
+                <Route path="pesquisa-satisfacao" element={<PesquisaAdmin />} />
                 <Route path="assessments" element={<AssessmentAdmin />} />
                 <Route path="disc" element={<DiscAdmin />} />
                 <Route path="disc/results" element={<DiscResults />} />

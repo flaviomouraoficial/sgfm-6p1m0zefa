@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T13:54:32.408Z",
+  "generatedAt": "2026-12-01T16:43:47.993Z",
   "collections": [
     {
       "name": "users",
@@ -6186,6 +6186,342 @@
         "CREATE INDEX idx_apontamentos_contrato ON v1_apontamentos (contrato_id)",
         "CREATE INDEX idx_apontamentos_data ON v1_apontamentos (data)"
       ]
+    },
+    {
+      "name": "v1_pesquisa_respostas",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != \"\"",
+        "view": "@request.auth.id != \"\"",
+        "create": null,
+        "update": null,
+        "delete": "@request.auth.id != \"\""
+      },
+      "fields": [
+        {
+          "name": "id_projeto",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "chave_projeto",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "empresa",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "nome_respondente",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "cargo",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "tipo_entrega",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "tema_projeto",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "mes_ano_entrega",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "papel_contratacao",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "aderencia_proposta",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "cumprimento_prazos",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "qualidade_tecnica",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "conhecimento_instrutor",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "conducao_facilitador",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "carga_horaria",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "material_apoio",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "relacionamento_consultor",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "comunicacao_previa",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "rotinas_administrativas",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "resolucao_problemas",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "valor_investimento",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "nota_geral",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "nota_recomendacao",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "motivo_nota",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "fatores_decisao",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "fator_primeiro",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "fator_segundo",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "fator_terceiro",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "fator_outro_texto",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "origem_contato",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "o_que_pesaria_hoje",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "aberta_funcionou",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "aberta_corrigir",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "aberta_mudanca_observada",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "autorizacao_depoimento",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "proximo_desafio",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "quer_contato",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "contato_preferencia",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "media_geral_respondente",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "indice_recomendacao_respondente",
+          "type": "number",
+          "required": false,
+          "system": false
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "v1_pesquisa_metas",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != \"\"",
+        "view": "@request.auth.id != \"\"",
+        "create": "@request.auth.id != \"\"",
+        "update": "@request.auth.id != \"\"",
+        "delete": "@request.auth.id != \"\""
+      },
+      "fields": [
+        {
+          "name": "titulo",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "indicador",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "tipo",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "valor_alvo",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "ativo",
+          "type": "bool",
+          "required": false,
+          "system": false
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "v1_pesquisa_textos",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != \"\"",
+        "view": "@request.auth.id != \"\"",
+        "create": "@request.auth.id != \"\"",
+        "update": "@request.auth.id != \"\"",
+        "delete": "@request.auth.id != \"\""
+      },
+      "fields": [
+        {
+          "name": "chave",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "conteudo",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "ativo",
+          "type": "bool",
+          "required": false,
+          "system": false
+        }
+      ],
+      "indexes": []
     }
   ]
 }

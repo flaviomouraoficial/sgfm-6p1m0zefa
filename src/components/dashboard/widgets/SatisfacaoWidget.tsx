@@ -13,10 +13,18 @@ export default function SatisfacaoWidget() {
   useEffect(() => {
     let ativo = true
     pb.collection('v1_pesquisa_respostas')
-      .getList(1, 200, { sort: '-created' })
+      // SEM sort: v1_pesquisa_respostas não tem autodate created/updated —
+      // query com sort responde 400. Ordem por criado_em no cliente.
+      .getList(1, 200, { requestKey: null })
       .then((r: { items: unknown[] }) => {
         if (ativo) {
-          setRespostas(r.items as RegistroResposta[])
+          setRespostas(
+            (r.items as RegistroResposta[]).slice().sort((a, b) => {
+              const da = a.criado_em ? new Date(a.criado_em).getTime() : 0
+              const db = b.criado_em ? new Date(b.criado_em).getTime() : 0
+              return db - da
+            }),
+          )
           setCarregado(true)
         }
       })

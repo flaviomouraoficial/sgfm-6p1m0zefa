@@ -25,6 +25,37 @@ export type CampoItem = (typeof ITENS_NOTA)[number]['campo']
 // Itens que NÃO aceitam "Não se aplica"
 export const ITENS_SEM_NA: CampoItem[] = ['nota_geral']
 
+// Texto de ajuda exibido abaixo do enunciado de cada item de escala (pt-BR).
+// Traz exemplo do que significa nota baixa vs. nota alta.
+export const HELPERS_ITEM: Record<CampoItem, string> = {
+  aderencia_proposta:
+    'Pense se o que foi entregue bateu com o que estava na proposta que você aprovou. Nota baixa: veio coisa fora do combinado. Nota alta: era exatamente o que a proposta prometia.',
+  cumprimento_prazos:
+    'Datas combinadas (início, cronograma, fechamento) foram respeitadas? Nota baixa: atrasos que atrapalharam sua operação. Nota alta: tudo no dia e hora acertados.',
+  qualidade_tecnica:
+    'Profundidade e atualização do conteúdo. Nota baixa: básico, genérico ou desatualizado. Nota alta: conteúdo denso, atual e aplicável ao seu dia a dia.',
+  conhecimento_instrutor:
+    'Domínio de quem conduziu sobre o tema. Nota baixa: travava em perguntas mais profundas. Nota alta: respondia com segurança, dados e exemplos próprios.',
+  conducao_facilitador:
+    'Como as atividades e discussões foram conduzidas. Nota baixa: monótono ou disperso. Nota alta: condução fluida, todo mundo participou e o ritmo funcionou.',
+  carga_horaria:
+    'Se a duração fez sentido para o conteúdo. Nota baixa: correu (ou se estendeu) demais. Nota alta: tempo suficiente para absorver sem cansar à toa.',
+  material_apoio:
+    'Qualidade de slides, apostilas, planilhas e templates entregues. Nota baixa: material genérico ou com erros. Nota alta: material pronto para usar no dia seguinte.',
+  relacionamento_consultor:
+    'Relação com quem acompanhou você antes, durante e depois. Nota baixa: difícil de contato ou impessoal. Nota alta: presente, acessível e atento aos detalhes.',
+  comunicacao_previa:
+    'Alinhamento antes da entrega: agenda, logística, expectativas. Nota baixa: faltou informação ou confirmação. Nota alta: tudo combinado e confirmado com antecedência.',
+  rotinas_administrativas:
+    'Contratos, notas fiscais, faturamento e ajustes de agenda. Nota baixa: burocracia lenta ou cheia de retrabalho. Nota alta: simples, rápido e sem surpresa.',
+  resolucao_problemas:
+    'Como imprevistos foram tratados. Nota baixa: o problema ficou para você resolver. Nota alta: resolveram rápido e com transparência.',
+  valor_investimento:
+    'Custo-benefício do que você pagou. Nota baixa: caro pelo que entregou. Nota alta: o retorno justifica cada real investido.',
+  nota_geral:
+    'Sua nota geral para o projeto inteiro, somando tudo. Este item não aceita "Não se aplica".',
+}
+
 export const CARGOS = [
   'RH ou Gente',
   'Marketing',
@@ -85,6 +116,10 @@ export const OPCOES_CONTATO = ['Sim', 'Não', 'Talvez mais adiante'] as const
 
 export interface RegistroResposta {
   id: string
+  // ATENÇÃO: a coleção v1_pesquisa_respostas NÃO tem autodate created/updated.
+  // A data própria do registro é `criado_em` (autodate). Nunca use sort nem o
+  // campo "created" em queries contra essa coleção — a API responde 400.
+  criado_em?: string
   created?: string
   empresa?: string
   nome_respondente?: string
@@ -255,7 +290,7 @@ export interface FiltroPainel {
 }
 
 function dataCriado(r: RegistroResposta): Date | null {
-  const raw = (r.created as string) || ''
+  const raw = (r.criado_em as string) || (r.created as string) || ''
   if (!raw) return null
   const d = new Date(raw)
   return isNaN(d.getTime()) ? null : d
@@ -507,7 +542,7 @@ export function extrairVerbatins(respostas: RegistroResposta[]): Verbatim[] {
     id: r.id,
     empresa: (r['empresa'] as string) || '',
     cargo: (r['cargo'] as string) || '',
-    periodo: (r['created'] as string) || '',
+    periodo: ((r['criado_em'] || r['created']) as string) || '',
     nome: (r['nome_respondente'] as string) || '',
     projeto: (r['tema_projeto'] as string) || '',
     notaRecomendacao: notaValida(r['nota_recomendacao'])

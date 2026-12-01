@@ -10,6 +10,7 @@ import { Progress } from '@/components/ui/progress'
 import { pesquisaService } from '@/services/pesquisaSatisfacao'
 import { chaveProjeto } from '@/lib/pesquisa-satisfacao'
 import {
+  HELPERS_ITEM,
   ITENS_NOTA,
   ITENS_SEM_NA,
   CARGOS,
@@ -69,6 +70,22 @@ interface FormState {
   proximo_desafio: string
   quer_contato: string
   contato_preferencia: string
+}
+
+/** Texto de apoio abaixo do enunciado (ajuda a pessoa a responder sem dúvida). */
+function Ajuda({ children }: { children: React.ReactNode }) {
+  return <p className="text-xs text-muted-foreground leading-relaxed">{children}</p>
+}
+
+/** Indicação de como funciona a seleção da pergunta. */
+function DicaSelecao({ tipo }: { tipo: 'unica' | 'multipla' }) {
+  return (
+    <p className="text-xs text-muted-foreground italic">
+      {tipo === 'unica'
+        ? 'Selecione uma opção.'
+        : 'Marque todas que se aplicam — pode marcar mais de uma.'}
+    </p>
+  )
 }
 
 const NOTAS_VAZIAS = () =>
@@ -171,10 +188,6 @@ export default function PesquisaSatisfacaoForm({
   const [etapa, setEtapa] = useState(0)
   const [form, setForm] = useState<FormState>(FORM_VAZIO)
   const [textos, setTextos] = useState<Textos>(TEXTOS_PADRAO)
-  const [sugestoes, setSugestoes] = useState<{ empresas: string[]; projetos: string[] }>({
-    empresas: [],
-    projetos: [],
-  })
   const [erro, setErro] = useState<string | null>(null)
   const [gravando, setGravando] = useState(false)
   const [protocolo, setProtocolo] = useState<string | null>(null)
@@ -191,10 +204,9 @@ export default function PesquisaSatisfacaoForm({
         setTextos((prev) => ({ ...prev, ...mapa }))
       })
       .catch(() => undefined)
-    pesquisaService
-      .sugestoesCrm()
-      .then(setSugestoes)
-      .catch(() => undefined)
+    // Nota: este formulário é público — NENHUMA consulta a clientes/empresas do
+    // CRM acontece aqui (não expor a base para quem responde). Campos de
+    // qualificação são texto livre, sem sugestões.
   }, [])
 
   // condicionais
@@ -414,16 +426,14 @@ export default function PesquisaSatisfacaoForm({
                   <Label htmlFor="empresa">1. Empresa</Label>
                   <Input
                     id="empresa"
-                    list="sugestoes-empresas"
                     value={form.empresa}
                     onChange={(e) => setForm((p) => ({ ...p, empresa: e.target.value }))}
                     autoComplete="organization"
                   />
-                  <datalist id="sugestoes-empresas">
-                    {sugestoes.empresas.map((e) => (
-                      <option key={e} value={e} />
-                    ))}
-                  </datalist>
+                  <Ajuda>
+                    Escreva o nome da empresa como você costuma usar — ex.: "Contábil ABC Ltda" ou
+                    apenas "ABC".
+                  </Ajuda>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="nome">2. Seu nome</Label>
@@ -433,6 +443,7 @@ export default function PesquisaSatisfacaoForm({
                     onChange={(e) => setForm((p) => ({ ...p, nome: e.target.value }))}
                     autoComplete="name"
                   />
+                  <Ajuda>Nome completo ou como prefere ser chamado — ex.: "Maria Silva".</Ajuda>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="email">3. Seu email (para eventual retorno)</Label>
@@ -443,9 +454,14 @@ export default function PesquisaSatisfacaoForm({
                     onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
                     autoComplete="email"
                   />
+                  <Ajuda>
+                    Usamos só se você pedir contato ou autorizar depoimento. Ex.:
+                    maria@empresa.com.br.
+                  </Ajuda>
                 </div>
                 <div className="space-y-1.5">
                   <Label>4. Seu cargo</Label>
+                  <DicaSelecao tipo="unica" />
                   <RadioGroup
                     value={form.cargo}
                     onValueChange={(v) => setForm((p) => ({ ...p, cargo: v }))}
@@ -459,9 +475,11 @@ export default function PesquisaSatisfacaoForm({
                       </div>
                     ))}
                   </RadioGroup>
+                  <Ajuda>Escolha a área em que você atua. Se nenhuma couber, marque "Outro".</Ajuda>
                 </div>
                 <div className="space-y-1.5">
                   <Label>5. Tipo de entrega</Label>
+                  <DicaSelecao tipo="unica" />
                   <RadioGroup
                     value={form.tipo_entrega}
                     onValueChange={(v) => setForm((p) => ({ ...p, tipo_entrega: v }))}
@@ -475,20 +493,22 @@ export default function PesquisaSatisfacaoForm({
                       </div>
                     ))}
                   </RadioGroup>
+                  <Ajuda>
+                    O formato principal do que você contratou: palestra pontual, treinamento na sua
+                    empresa, mentoria individual, consultoria ou conselho.
+                  </Ajuda>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="tema">6. Nome ou tema do projeto</Label>
                   <Input
                     id="tema"
-                    list="sugestoes-projetos"
                     value={form.tema_projeto}
                     onChange={(e) => setForm((p) => ({ ...p, tema_projeto: e.target.value }))}
                   />
-                  <datalist id="sugestoes-projetos">
-                    {sugestoes.projetos.map((t) => (
-                      <option key={t} value={t} />
-                    ))}
-                  </datalist>
+                  <Ajuda>
+                    O tema central da entrega — ex.: "Liderança de alta performance" ou
+                    "Planejamento financeiro 2026".
+                  </Ajuda>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="mesano">7. Mês e ano da entrega</Label>
@@ -498,9 +518,11 @@ export default function PesquisaSatisfacaoForm({
                     value={form.mes_ano_entrega}
                     onChange={(e) => setForm((p) => ({ ...p, mes_ano_entrega: e.target.value }))}
                   />
+                  <Ajuda>Mês em que a entrega aconteceu (ou terminou) — ex.: março de 2026.</Ajuda>
                 </div>
                 <div className="space-y-1.5">
                   <Label>8. Seu papel na contratação</Label>
+                  <DicaSelecao tipo="unica" />
                   <RadioGroup
                     value={form.papel_contratacao}
                     onValueChange={(v) => setForm((p) => ({ ...p, papel_contratacao: v }))}
@@ -514,6 +536,10 @@ export default function PesquisaSatisfacaoForm({
                       </div>
                     ))}
                   </RadioGroup>
+                  <Ajuda>
+                    Como você participou: decidiu a contratação, acompanhou, indicou internamente ou
+                    só recebeu a entrega.
+                  </Ajuda>
                 </div>
               </div>
             )}
@@ -546,6 +572,7 @@ export default function PesquisaSatisfacaoForm({
                         )}
                       </Label>
                     </div>
+                    <Ajuda>{HELPERS_ITEM[item.campo]}</Ajuda>
                     <NotaEscala
                       valor={form.notas[item.campo]}
                       aoMudar={(v) => definirNota(item.campo, v)}
@@ -563,6 +590,11 @@ export default function PesquisaSatisfacaoForm({
                     1. De 0 a 10, qual a chance de você recomendar nosso trabalho para outro gestor
                     com um desafio parecido.
                   </Label>
+                  <Ajuda>
+                    Pense na chance de você de fato fazer a indicação. 0 a 6: não indicaria — algo
+                    pesou contra. 7 a 8: indicaria, mas com ressalvas. 9 ou 10: indicaria de olhos
+                    fechados. Este item não aceita "Não se aplica".
+                  </Ajuda>
                   <NotaEscala
                     valor={form.nota_recomendacao}
                     aoMudar={(v) => setForm((p) => ({ ...p, nota_recomendacao: v }))}
@@ -588,6 +620,11 @@ export default function PesquisaSatisfacaoForm({
                   <Label>
                     1. O que pesou na decisão de nos contratar. Marque tudo que se aplicou.
                   </Label>
+                  <DicaSelecao tipo="multipla" />
+                  <Ajuda>
+                    Pense no momento em que você comparou propostas e decidiu — o que de fato pesou?
+                    Depois de marcar, a pergunta seguinte pede os 3 mais decisivos em ordem.
+                  </Ajuda>
                   {FATORES_DECISAO.map((f) => (
                     <div key={f.id} className="flex items-start gap-2">
                       <Checkbox
@@ -651,6 +688,10 @@ export default function PesquisaSatisfacaoForm({
                       2. Dentre os que você marcou, quais foram os três mais decisivos, em ordem de
                       importância.
                     </Label>
+                    <Ajuda>
+                      Escolha na ordem: 1º = o fator que mais pesou, 2º = o segundo, 3º = o
+                      terceiro. Cada posição aceita um fator diferente dos que você marcou acima.
+                    </Ajuda>
                     <div className="space-y-2">
                       {(['fator_primeiro', 'fator_segundo', 'fator_terceiro'] as const).map(
                         (campo, ordem) => (
@@ -686,6 +727,11 @@ export default function PesquisaSatisfacaoForm({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="origem">3. Onde você nos conheceu antes de contratar</Label>
+                  <DicaSelecao tipo="unica" />
+                  <Ajuda>
+                    O canal que trouxe o primeiro contato — ex.: alguém indicou, você viu no
+                    LinkedIn ou leu um livro.
+                  </Ajuda>
                   <select
                     id="origem"
                     value={form.origem_contato}
@@ -706,6 +752,10 @@ export default function PesquisaSatisfacaoForm({
                     4. Se você tivesse que contratar de novo para um desafio parecido, o que pesaria
                     mais hoje.
                   </Label>
+                  <Ajuda>
+                    O que faria diferença na próxima decisão — ex.: preço, disponibilidade de datas,
+                    profundidade técnica ou o resultado da entrega anterior.
+                  </Ajuda>
                   <Textarea
                     id="pesaria"
                     value={form.o_que_pesaria_hoje}
@@ -724,6 +774,10 @@ export default function PesquisaSatisfacaoForm({
               <div className="space-y-5">
                 <div className="space-y-1.5">
                   <Label htmlFor="funcionou">1. O que funcionou bem e precisa ser mantido</Label>
+                  <Ajuda>
+                    Ex.: "dinâmicas que prenderam a atenção da equipe" ou "linguagem simples para
+                    quem não é da área financeira".
+                  </Ajuda>
                   <Textarea
                     id="funcionou"
                     value={form.aberta_funcionou}
@@ -733,6 +787,10 @@ export default function PesquisaSatisfacaoForm({
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="corrigir">2. O que não funcionou e precisa ser corrigido</Label>
+                  <Ajuda>
+                    Crítica direta ajuda mais que crítica gentil. Ex.: "sala quente", "exemplos fora
+                    da nossa realidade", "atraso no início".
+                  </Ajuda>
                   <Textarea
                     id="corrigir"
                     value={form.aberta_corrigir}
@@ -745,6 +803,10 @@ export default function PesquisaSatisfacaoForm({
                     3. Que mudança concreta você já observa na equipe depois da entrega, e se ainda
                     não observa, o que faria diferença para observar
                   </Label>
+                  <Ajuda>
+                    Se ainda é cedo para ver resultado, diga o que espera ver — ex.: "controle de
+                    caixa acontecendo sem cobrança" ou "reuniões com menos achismo".
+                  </Ajuda>
                   <Textarea
                     id="mudanca"
                     value={form.aberta_mudanca_observada}
@@ -756,6 +818,7 @@ export default function PesquisaSatisfacaoForm({
                 </div>
                 <div className="space-y-2">
                   <Label>4. Podemos usar sua avaliação como depoimento</Label>
+                  <DicaSelecao tipo="unica" />
                   <RadioGroup
                     value={form.autorizacao_depoimento}
                     onValueChange={(v) => setForm((p) => ({ ...p, autorizacao_depoimento: v }))}
@@ -788,6 +851,7 @@ export default function PesquisaSatisfacaoForm({
                 </div>
                 <div className="space-y-2">
                   <Label>2. Quer que eu entre em contato</Label>
+                  <DicaSelecao tipo="unica" />
                   <RadioGroup
                     value={form.quer_contato}
                     onValueChange={(v) => setForm((p) => ({ ...p, quer_contato: v }))}
@@ -807,6 +871,9 @@ export default function PesquisaSatisfacaoForm({
                     <Label htmlFor="preferencia">
                       Qual a melhor forma e horário para o contato
                     </Label>
+                    <Ajuda>
+                      Ex.: "WhatsApp, de preferência de manhã" ou "e-mail, após as 17h".
+                    </Ajuda>
                     <Input
                       id="preferencia"
                       value={form.contato_preferencia}

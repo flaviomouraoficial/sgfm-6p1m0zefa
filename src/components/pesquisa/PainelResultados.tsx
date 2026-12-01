@@ -176,6 +176,7 @@ export default function PainelPesquisaSatisfacao() {
   const [respostas, setRespostas] = useState<RegistroResposta[]>([])
   const [metas, setMetas] = useState<Metas>(METAS_VAZIAS)
   const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState<string | null>(null)
   const [filtro, setFiltro] = useState<FiltroPainel>({ periodo: 'historico' })
   const [paginaProjetos, setPaginaProjetos] = useState(1)
   const [paginaVerbatins, setPaginaVerbatins] = useState(1)
@@ -185,6 +186,7 @@ export default function PainelPesquisaSatisfacao() {
 
   const carregar = useCallback(async () => {
     setCarregando(true)
+    setErro(null)
     try {
       const [r, m] = await Promise.all([
         pesquisaService.listarRespostas(),
@@ -196,6 +198,12 @@ export default function PainelPesquisaSatisfacao() {
         indice_recomendacao_alvo: m.indice_recomendacao_alvo ?? null,
         pct_9_10_alvo: m.pct_9_10_alvo ?? null,
       })
+    } catch (e) {
+      console.error('Falha ao carregar painel de pesquisa', e)
+      setErro(
+        'Não foi possível carregar os resultados agora. Verifique sua conexão e clique em "Tentar novamente".',
+      )
+      setRespostas([])
     } finally {
       setCarregando(false)
     }
@@ -272,7 +280,7 @@ export default function PainelPesquisaSatisfacao() {
   const exportar = () => {
     const linhas = filtradas.map((r) => ({
       id: r.id,
-      criado_em: r.created || '',
+      criado_em: r.criado_em || '',
       empresa: r.empresa || '',
       nome_respondente: r.nome_respondente || '',
       email: r.email || '',
@@ -298,6 +306,19 @@ export default function PainelPesquisaSatisfacao() {
 
   if (carregando) {
     return <p className="text-sm text-muted-foreground">Carregando resultados…</p>
+  }
+
+  if (erro) {
+    return (
+      <Card>
+        <CardContent className="py-10 text-center space-y-3">
+          <p className="text-sm text-destructive">{erro}</p>
+          <Button variant="outline" size="sm" onClick={carregar}>
+            Tentar novamente
+          </Button>
+        </CardContent>
+      </Card>
+    )
   }
 
   const vazio = respostas.length === 0

@@ -96,16 +96,22 @@ const TITULOS_META: Record<CampoMeta, { titulo: string; indicador: string; tipo:
 }
 
 export const pesquisaService = {
+  // ATENÇÃO: v1_pesquisa_respostas NÃO tem autodate created/updated — toda query
+  // com sort (ou filtro por "created") responde 400. Buscar SEM sort; ordenação
+  // e filtragem por data ficam no cliente, pelo campo próprio criado_em.
   async listarRespostas(): Promise<RegistroResposta[]> {
-    const recs = await pb.collection(COLECAO).getFullList({
-      sort: '-created',
-      requestKey: null,
-    })
-    return recs.map((r: any) => ({
-      id: r.id,
-      created: r.created,
-      ...r,
-    })) as unknown as RegistroResposta[]
+    const recs = await pb.collection(COLECAO).getFullList({ requestKey: null })
+    return recs
+      .map((r: any) => ({
+        id: r.id,
+        criado_em: r.criado_em,
+        ...r,
+      }))
+      .sort((a: RegistroResposta, b: RegistroResposta) => {
+        const da = a.criado_em ? new Date(a.criado_em).getTime() : 0
+        const db = b.criado_em ? new Date(b.criado_em).getTime() : 0
+        return db - da // mais recentes primeiro
+      }) as unknown as RegistroResposta[]
   },
 
   async gravarResposta(payload: Record<string, unknown>): Promise<string> {
@@ -209,56 +215,7 @@ export const pesquisaService = {
   async salvarTexto(id: string, conteudo: string): Promise<void> {
     await pb.collection(COLECAO_TEXTOS).update(id, { conteudo })
   },
-
-  /** Empresas e temas de projetos vindos do CRM para sugerir no formulário. */
-  async sugestoesCrm(): Promise<SugestoesCrm> {
-    const empresasSet = new Set<string>()
-    const projetosSet = new Set<string>()
-    try {
-      const clientes = await pb.collection('v1_clientes').getFullList({
-        fields: 'name,razao_social',
-        sort: '-created',
-        requestKey: null,
-      })
-      for (const c of clientes as any[]) {
-        if (c.name) empresasSet.add(c.name)
-        else if (c.razao_social) empresasSet.add(c.razao_social)
-      }
-    } catch {
-      // coleção pode não ter esses campos — segue com o que houver
-    }
-    try {
-      const propostas = await pb.collection('v1_proposals').getFullList({
-        sort: '-created',
-        requestKey: null,
-      })
-      for (const p of propostas as any[]) {
-        if (p.title) projetosSet.add(p.title)
-      }
-    } catch {
-      // segue sem propostas
-    }
-    try {
-      const contratos = await pb.collection('v1_contratos_treinamento').getFullList({
-        fields: 'objeto_descricao,cliente_id',
-        sort: '-created',
-        requestKey: null,
-      })
-      for (const c of contratos as any[]) {
-        if (c.objeto_descricao) projetosSet.add(c.objeto_descricao)
-      }
-    } catch {
-      // segue sem contratos
-    }
-    return {
-      empresas: Array.from(empresasSet)
-        .filter(Boolean)
-        .sort((a, b) => a.localeCompare(b, 'pt-BR')),
-      projetos: Array.from(projetosSet)
-        .filter(Boolean)
-        .sort((a, b) => a.localeCompare(b, 'pt-BR')),
-    }
-  },
 }
 
 export { chaveProjeto }
+export type { SugestoesCrm }

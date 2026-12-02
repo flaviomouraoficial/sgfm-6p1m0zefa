@@ -101,9 +101,7 @@ export async function alternarMotivoPerda(
   ativo: boolean,
 ): Promise<CrmMotivoPerda> {
   try {
-    const r = (await pb
-      .collection(COLECAO_MOTIVOS)
-      .update(motivoId, { ativo })) as any
+    const r = (await pb.collection(COLECAO_MOTIVOS).update(motivoId, { ativo })) as any
     return { id: r.id, nome: r.nome || '', ativo: !!r.ativo, ordem: Number(r.ordem) || 0 }
   } catch (e) {
     throw new Error(getErrorMessage(e) || 'Falha ao atualizar o motivo de perda.')

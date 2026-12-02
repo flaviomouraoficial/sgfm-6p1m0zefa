@@ -191,19 +191,6 @@ export default function CRM() {
     )
   }
 
-  const chartData = etapas.map((stage) => {
-    const stageDeals = dealsDoFunil.filter((d) => etapaDe(d) === stage.id)
-    const count = stageDeals.length
-    const value = stageDeals.reduce((acc, d) => acc + (d.value || 0), 0)
-    return {
-      name: stage.label,
-      id: stage.id,
-      count,
-      value,
-      color: stage.color,
-    }
-  })
-
   // Resolve a coluna do kanban em que o deal aparece: etapa_id nova quando
   // existir; senão o mapeamento do stage legado (B2B) ou o stage puro.
   const etapaDe = (d: any): string => {
@@ -225,6 +212,19 @@ export default function CRM() {
     }
     return stage
   }
+
+  const chartData = etapas.map((stage) => {
+    const stageDeals = dealsDoFunil.filter((d) => etapaDe(d) === stage.id)
+    const count = stageDeals.length
+    const value = stageDeals.reduce((acc, d) => acc + (d.value || 0), 0)
+    return {
+      name: stage.label,
+      id: stage.id,
+      count,
+      value,
+      color: stage.color,
+    }
+  })
 
   const handleStageClick = (stageId: string) => {
     setFilteredStage(stageId)

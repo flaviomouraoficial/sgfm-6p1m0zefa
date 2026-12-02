@@ -8,7 +8,12 @@ import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/hooks/use-toast'
 import { Plus, Trash2, GripVertical, RefreshCw } from 'lucide-react'
-import { listarFunis, listarMotivosPerda, salvarEtapasFunil, alternarMotivoPerda } from '@/services/crmFunis'
+import {
+  listarFunis,
+  listarMotivosPerda,
+  salvarEtapasFunil,
+  alternarMotivoPerda,
+} from '@/services/crmFunis'
 import type { CrmFunil, CrmMotivoPerda, CrmEtapa } from '@/services/crmFunis'
 
 // Card de Configurações: edita as etapas de cada funil e ativa/desativa
@@ -100,8 +105,8 @@ export function FunisEtapasCard() {
       <CardHeader>
         <CardTitle>Funis e Etapas do CRM</CardTitle>
         <CardDescription>
-          Personalize as etapas de cada funil (B2B, B2C, Pós-venda) e o catálogo de motivos de
-          perda usado no fechamento de negócios.
+          Personalize as etapas de cada funil (B2B, B2C, Pós-venda) e o catálogo de motivos de perda
+          usado no fechamento de negócios.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -153,9 +158,7 @@ export function FunisEtapasCard() {
                     </li>
                   ))}
                   {etapas.length === 0 && (
-                    <li className="text-sm text-muted-foreground">
-                      Nenhuma etapa configurada.
-                    </li>
+                    <li className="text-sm text-muted-foreground">Nenhuma etapa configurada.</li>
                   )}
                 </ul>
 

@@ -48,6 +48,7 @@ import {
   Boxes,
   FileSpreadsheet,
   Star,
+  BarChart3,
 } from 'lucide-react'
 import { CompanySelector } from '@/components/CompanySelector'
 
@@ -76,6 +77,7 @@ const routeNames: Record<string, string> = {
   prontuarios: 'Prontuários',
   clientes: 'Clientes',
   funil: 'Funil de Vendas',
+  'painel-comercial': 'Painel Comercial',
   propostas: 'Propostas',
   assessments: 'Assessment de Sucessão',
   disc: 'Assessment DISC',
@@ -172,6 +174,12 @@ const menuGroups = [
     roles: ['admin'],
     items: [
       { name: 'Funil de Vendas', href: '/admin/funil', icon: PieChart, roles: ['admin'] },
+      {
+        name: 'Painel Comercial',
+        href: '/admin/painel-comercial',
+        icon: BarChart3,
+        roles: ['admin'],
+      },
       { name: 'Assistente Comercial', href: '/admin/assistente', icon: Sparkles, roles: ['admin'] },
       { name: 'Orçamentos', href: '/admin/orcamentos', icon: FileSpreadsheet, roles: ['admin'] },
       {

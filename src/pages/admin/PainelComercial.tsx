@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { pb } from '@/lib/pocketbase/client'
+import pb from '@/lib/pocketbase/client'
 import { listarFunis, listarMotivosPerda } from '@/services/crmFunis'
 import type { CrmFunil, CrmMotivoPerda } from '@/services/crmFunis'
 import { formatCurrency } from '@/lib/utils'
@@ -7,13 +7,16 @@ import { Link } from 'react-router-dom'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { BarChart3, Clock, DollarSign, Target, AlertTriangle } from 'lucide-react'
 import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from '@/components/ui/chart'
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { BarChart3, Clock, DollarSign, Target, AlertTriangle } from 'lucide-react'
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import {
   BarChart,
   Bar,
@@ -163,11 +166,7 @@ export default function PainelComercial() {
 
   const etapasDoFunil = useMemo(() => {
     if (!funil || funil.etapas.length === 0) return []
-    return [
-      ...funil.etapas,
-      { id: 'won', label: 'Ganho' },
-      { id: 'lost', label: 'Perdido' },
-    ]
+    return [...funil.etapas, { id: 'won', label: 'Ganho' }, { id: 'lost', label: 'Perdido' }]
   }, [funil])
 
   const dealsDoFunil = useMemo(() => {
@@ -269,9 +268,7 @@ export default function PainelComercial() {
             />
             <KpiCard
               titulo="Ticket médio"
-              valor={
-                painel.ticketMedio > 0 ? formatCurrency(painel.ticketMedio) : '—'
-              }
+              valor={painel.ticketMedio > 0 ? formatCurrency(painel.ticketMedio) : '—'}
               detalhe="Negócios ganhos"
               icone={DollarSign}
             />
@@ -325,9 +322,7 @@ export default function PainelComercial() {
             <Card>
               <CardHeader>
                 <CardTitle>Perdas por motivo</CardTitle>
-                <CardDescription>
-                  Por que os negócios deste funil foram perdidos.
-                </CardDescription>
+                <CardDescription>Por que os negócios deste funil foram perdidos.</CardDescription>
               </CardHeader>
               <CardContent>
                 {dadosGraficoPerdas.length === 0 ? (

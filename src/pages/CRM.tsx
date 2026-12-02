@@ -210,7 +210,6 @@ export default function CRM() {
     if (d.etapa_id) {
       // "won"/"lost" podem vir gravados como resultado, não como etapa do funil
       if (etapas.some((e) => e.id === d.etapa_id)) return d.etapa_id
-      gt
     }
     const stage = d.stage || 'lead'
     if (eFunilB2b || !funil) {

@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { toast } from '@/hooks/use-toast'
 import { EmpresasManager } from '@/components/EmpresasManager'
 import { CustosCard } from '@/components/configuracoes/CustosCard'
+import { FunisEtapasCard } from '@/components/configuracoes/FunisEtapasCard'
 import { ConnectorButton } from '@/components/skip/ConnectorButton'
 import {
   RefreshCw,
@@ -812,6 +813,7 @@ export default function Configuracoes() {
         </CardContent>
       </Card>
       <CustosCard />
+      <FunisEtapasCard />
     </div>
   )
 }

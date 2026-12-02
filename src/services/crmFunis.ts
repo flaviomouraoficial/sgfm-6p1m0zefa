@@ -95,10 +95,16 @@ export async function renomearFunil(funilId: string, nome: string): Promise<void
   }
 }
 
-/** Ativa/desativa um motivo de perda. */
-export async function alternarMotivoPerda(motivoId: string, ativo: boolean): Promise<void> {
+/** Ativa/desativa um motivo de perda e devolve o registro atualizado. */
+export async function alternarMotivoPerda(
+  motivoId: string,
+  ativo: boolean,
+): Promise<CrmMotivoPerda> {
   try {
-    await pb.collection(COLECAO_MOTIVOS).update(motivoId, { ativo })
+    const r = (await pb
+      .collection(COLECAO_MOTIVOS)
+      .update(motivoId, { ativo })) as any
+    return { id: r.id, nome: r.nome || '', ativo: !!r.ativo, ordem: Number(r.ordem) || 0 }
   } catch (e) {
     throw new Error(getErrorMessage(e) || 'Falha ao atualizar o motivo de perda.')
   }

@@ -20,6 +20,7 @@ import { ProposalsWidget } from '@/components/dashboard/widgets/ProposalsWidget'
 import { TasksWidget } from '@/components/dashboard/widgets/TasksWidget'
 import { IndicatorsWidget } from '@/components/dashboard/widgets/IndicatorsWidget'
 import SatisfacaoWidget from '@/components/dashboard/widgets/SatisfacaoWidget'
+import { MetasRealizadoCard } from '@/components/dashboard/MetasRealizadoCard'
 
 export default function Index() {
   const {
@@ -122,6 +123,8 @@ export default function Index() {
         sessions={clientSessions}
         periodLabel={periodLabel}
       />
+
+      <MetasRealizadoCard />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="md:col-span-2 lg:col-span-1">

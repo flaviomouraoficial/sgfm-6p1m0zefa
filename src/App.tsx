@@ -52,6 +52,8 @@ const OrcamentosPage = lazy(() =>
   import('@/pages/Orcamentos').then((m) => ({ default: m.OrcamentosPage })),
 )
 const AssistenteComercial = lazy(() => import('@/pages/AssistenteComercial'))
+const CaptacaoPublica = lazy(() => import('@/pages/CaptacaoPublica'))
+const PainelComercial = lazy(() => import('@/pages/admin/PainelComercial'))
 const ReformaTributaria = lazy(() => import('@/pages/ReformaTributaria'))
 const ProdutosPage = lazy(() =>
   import('@/pages/estoque/Produtos').then((m) => ({ default: m.ProdutosPage })),
@@ -599,6 +601,7 @@ export default function App() {
               <Route path="/assessment/:slug" element={<PublicAssessment />} />
               <Route path="/disc/:token" element={<PublicDisc />} />
               <Route path="/pesquisa" element={<PesquisaSatisfacaoPage />} />
+              <Route path="/captacao" element={<CaptacaoPublica />} />
               <Route path="/privacidade" element={<Privacidade />} />
 
               <Route path="/portal/login" element={<Navigate to="/login" replace />} />
@@ -653,6 +656,7 @@ export default function App() {
                 <Route path="agenda" element={<Agenda />} />
                 <Route path="clientes" element={<Clientes />} />
                 <Route path="funil" element={<CRM />} />
+                <Route path="painel-comercial" element={<PainelComercial />} />
                 <Route path="assistente" element={<AssistenteComercial />} />
                 <Route path="propostas" element={<Propostas />} />
                 <Route path="contratos" element={<Contratos />} />

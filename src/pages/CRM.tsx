@@ -1,9 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Deal } from '@/lib/types'
 import { formatCurrency } from '@/lib/utils'
 import { useMainStore } from '@/stores/main'
 import { useToast } from '@/hooks/use-toast'
+import {
+  listarFunis,
+  listarMotivosPerda,
+  funilB2b,
+  type CrmFunil,
+  type CrmMotivoPerda,
+} from '@/services/crmFunis'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -53,12 +60,13 @@ import {
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
-const STAGES = [
-  { id: 'lead', label: 'Leads', color: 'border-slate-400' },
-  { id: 'contact', label: 'Contato Feito', color: 'border-blue-500' },
-  { id: 'proposal', label: 'Proposta', color: 'border-amber-500' },
-  { id: 'won', label: 'Ganho', color: 'border-primary' },
-  { id: 'lost', label: 'Perdido', color: 'border-destructive' },
+// Etapas legadas do funil B2B, para deals antigos sem funil_id.
+const STAGES_LEGADO = [
+  { id: 'lead', label: 'Leads', color: 'border-slate-400', hex: '#94a3b8' },
+  { id: 'contact', label: 'Contato Feito', color: 'border-blue-500', hex: '#3b82f6' },
+  { id: 'proposal', label: 'Proposta', color: 'border-amber-500', hex: '#f59e0b' },
+  { id: 'won', label: 'Ganho', color: 'border-primary', hex: 'hsl(var(--primary))' },
+  { id: 'lost', label: 'Perdido', color: 'border-destructive', hex: 'hsl(var(--destructive))' },
 ] as const
 
 export default function CRM() {
@@ -72,6 +80,44 @@ export default function CRM() {
     isSyncing,
     selectedEmpresaId,
   } = useMainStore()
+
+  const [funis, setFunis] = useState<CrmFunil[]>([])
+  const [motivosPerda, setMotivosPerda] = useState<CrmMotivoPerda[]>([])
+  const [funilId, setFunilId] = useState<string>('')
+  const [perdaDeal, setPerdaDeal] = useState<Deal | null>(null)
+  const [motivoPerdaId, setMotivoPerdaId] = useState<string>('')
+
+  useEffect(() => {
+    let vivo = true
+    Promise.all([listarFunis(), listarMotivosPerda()]).then(([fs, ms]) => {
+      if (!vivo) return
+      setFunis(fs)
+      setMotivosPerda(ms)
+      const b2b = funilB2b(fs)
+      setFunilId((atual) => atual || b2b?.id || fs[0]?.id || '')
+    })
+    return () => {
+      vivo = false
+    }
+  }, [])
+
+  const funil = useMemo(() => funis.find((f) => f.id === funilId) || null, [funis, funilId])
+  const eFunilB2b = funil?.tipo === 'b2b'
+
+  // Etapas exibidas: as do funil ativo; no B2B, deals legados aparecem nas
+  // colunas legadas adicionais (Ganho/Perdido etc.) mapeadas para as novas.
+  const etapas = useMemo(() => {
+    if (funil && funil.etapas.length > 0) {
+      // Sempre acrescenta as colunas de resultado (Ganho/Perdido) depois das
+      // etapas configuradas; deals legados do B2B entram pelas etapas mapeadas.
+      return [
+        ...funil.etapas,
+        { id: 'won', label: 'Ganho', color: 'hsl(var(--primary))' },
+        { id: 'lost', label: 'Perdido', color: 'hsl(var(--destructive))' },
+      ]
+    }
+    return STAGES_LEGADO.map((s) => ({ id: s.id, label: s.label, color: s.hex }))
+  }, [funil])
 
   const proposals = allProposals.filter((p: any) => {
     if (
@@ -96,6 +142,17 @@ export default function CRM() {
     }
     return true
   })
+
+  // Deals do funil ativo: os marcados com funil_id; no B2B, também os legados
+  // sem funil_id (comportamento preservado do funil antigo).
+  const dealsDoFunil = useMemo(() => {
+    if (!funil) return []
+    if (eFunilB2b) {
+      return deals.filter((d: any) => !d.funil_id || d.funil_id === funil.id)
+    }
+    return deals.filter((d: any) => d.funil_id === funil.id)
+  }, [deals, funil, eFunilB2b])
+
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedDeal, setSelectedDeal] = useState<Deal | null>(null)
   const [dealToDelete, setDealToDelete] = useState<Deal | null>(null)
@@ -103,7 +160,7 @@ export default function CRM() {
     title: '',
     clientName: '',
     value: 0,
-    stage: 'lead' as Deal['stage'],
+    stage: 'lead' as string,
     phone: '',
     email: '',
     notes: '',
@@ -134,8 +191,8 @@ export default function CRM() {
     )
   }
 
-  const chartData = STAGES.map((stage) => {
-    const stageDeals = deals.filter((d) => d.stage === stage.id)
+  const chartData = etapas.map((stage) => {
+    const stageDeals = dealsDoFunil.filter((d) => etapaDe(d) === stage.id)
     const count = stageDeals.length
     const value = stageDeals.reduce((acc, d) => acc + (d.value || 0), 0)
     return {
@@ -143,20 +200,32 @@ export default function CRM() {
       id: stage.id,
       count,
       value,
-      color:
-        stage.color === 'border-primary'
-          ? 'hsl(var(--primary))'
-          : stage.color === 'border-destructive'
-            ? 'hsl(var(--destructive))'
-            : stage.color === 'border-slate-400'
-              ? '#94a3b8'
-              : stage.color === 'border-blue-500'
-                ? '#3b82f6'
-                : stage.color === 'border-amber-500'
-                  ? '#f59e0b'
-                  : 'hsl(var(--primary))',
+      color: stage.color,
     }
   })
+
+  // Resolve a coluna do kanban em que o deal aparece: etapa_id nova quando
+  // existir; senão o mapeamento do stage legado (B2B) ou o stage puro.
+  const etapaDe = (d: any): string => {
+    if (d.etapa_id) {
+      // "won"/"lost" podem vir gravados como resultado, não como etapa do funil
+      if (etapas.some((e) => e.id === d.etapa_id)) return d.etapa_id
+      gt
+    }
+    const stage = d.stage || 'lead'
+    if (eFunilB2b || !funil) {
+      const mapa: Record<string, string> = {
+        lead: 'prospeccao',
+        contact: 'reuniao',
+        proposal: 'proposta',
+        negotiation: 'negociacao',
+        won: 'won',
+        lost: 'lost',
+      }
+      return mapa[stage] || stage
+    }
+    return stage
+  }
 
   const handleStageClick = (stageId: string) => {
     setFilteredStage(stageId)
@@ -170,7 +239,11 @@ export default function CRM() {
         await updateDeal(selectedDeal.id, formData)
         toast({ title: 'Sucesso', description: 'Negócio atualizado.' })
       } else {
-        await addDeal(formData)
+        await addDeal({
+          ...formData,
+          funil_id: funil?.id,
+          etapa_id: formData.stage,
+        })
         toast({ title: 'Sucesso', description: 'Negócio criado.' })
       }
       setIsDialogOpen(false)
@@ -186,7 +259,7 @@ export default function CRM() {
         title: deal.title,
         clientName: deal.clientName,
         value: deal.value,
-        stage: deal.stage,
+        stage: (deal as any).etapa_id || deal.stage,
         phone: deal.phone || '',
         email: deal.email || '',
         notes: deal.notes || '',
@@ -197,7 +270,7 @@ export default function CRM() {
         title: '',
         clientName: '',
         value: 0,
-        stage: 'lead',
+        stage: etapas[0]?.id || 'lead',
         phone: '',
         email: '',
         notes: '',
@@ -219,6 +292,46 @@ export default function CRM() {
     }
   }
 
+  // Marca o negócio como perdido, exigindo um motivo do catálogo.
+  const confirmarPerda = async () => {
+    if (!perdaDeal || !motivoPerdaId) return
+    try {
+      await updateDeal(perdaDeal.id, {
+        stage: 'lost',
+        etapa_id: 'lost',
+        motivo_perda_id: motivoPerdaId,
+        fechado_em: new Date().toISOString(),
+      } as any)
+      toast({ title: 'Negócio perdido', description: 'Motivo registrado.' })
+      setPerdaDeal(null)
+      setMotivoPerdaId('')
+    } catch (err) {
+      toast({
+        title: 'Erro',
+        description: 'Falha ao registrar a perda.',
+        variant: 'destructive',
+      })
+    }
+  }
+
+  // Marca como ganho (fecha o negócio com data).
+  const marcarGanho = async (deal: Deal) => {
+    try {
+      await updateDeal(deal.id, {
+        stage: 'won',
+        etapa_id: 'won',
+        fechado_em: new Date().toISOString(),
+      } as any)
+      toast({ title: 'Negócio ganho', description: 'Fechamento registrado.' })
+    } catch (err) {
+      toast({
+        title: 'Erro',
+        description: 'Falha ao registrar o ganho.',
+        variant: 'destructive',
+      })
+    }
+  }
+
   return (
     <div className="space-y-6 h-[calc(100vh-8rem)] flex flex-col animate-fade-in-up">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shrink-0">
@@ -227,6 +340,18 @@ export default function CRM() {
           <p className="text-muted-foreground mt-1">Gerencie suas oportunidades de consultoria.</p>
         </div>
         <div className="flex gap-2">
+          <Select value={funilId} onValueChange={setFunilId}>
+            <SelectTrigger className="w-[220px] bg-white" aria-label="Funil ativo">
+              <SelectValue placeholder="Funil" />
+            </SelectTrigger>
+            <SelectContent>
+              {funis.map((f) => (
+                <SelectItem key={f.id} value={f.id}>
+                  {f.nome}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {filteredStage && (
             <Button
               variant="outline"
@@ -259,7 +384,9 @@ export default function CRM() {
             <Card>
               <CardHeader>
                 <CardTitle>Oportunidades por Estágio</CardTitle>
-                <CardDescription>Quantidade de negócios em cada fase do funil</CardDescription>
+                <CardDescription>
+                  Quantidade de negócios em cada fase do funil {funil ? funil.nome : ''}
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <ChartContainer
@@ -370,80 +497,116 @@ export default function CRM() {
           className="flex-1 overflow-x-auto overflow-y-hidden m-0 data-[state=active]:flex flex-col"
         >
           <div className="flex gap-4 h-full min-w-max pb-4 flex-1">
-            {STAGES.filter((s) => !filteredStage || s.id === filteredStage).map((stage) => (
-              <div
-                key={stage.id}
-                className={cn(
-                  'flex flex-col bg-muted/40 rounded-lg p-3 shrink-0 border-t-4 shadow-sm',
-                  filteredStage ? 'w-full max-w-3xl' : 'w-72',
-                  stage.color,
-                )}
-              >
-                <h3 className="font-semibold text-foreground uppercase text-sm mb-3 flex justify-between items-center">
-                  {stage.label}
-                  <Badge
-                    variant="secondary"
-                    className="text-xs bg-white shadow-sm border border-border"
-                  >
-                    {deals.filter((d) => d.stage === stage.id).length}
-                  </Badge>
-                </h3>
-                <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-                  {deals
-                    .filter((d) => d.stage === stage.id)
-                    .map((deal) => {
-                      const dealProposals = proposals.filter((p) => p.leadId === deal.id)
-                      return (
-                        <Card
-                          key={deal.id}
-                          className="cursor-pointer hover:border-primary hover:shadow-md transition-all duration-200 shadow-sm group relative bg-card"
-                          onClick={() => openDeal(deal)}
-                        >
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 bg-background/80 hover:bg-muted"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              openDeal(deal)
-                            }}
-                            title="Editar"
-                          >
-                            <Edit className="w-3.5 h-3.5" />
-                          </Button>
-                          <CardHeader className="p-3 pb-0 pr-10">
-                            <CardTitle className="text-sm font-medium leading-tight">
-                              {deal.title}
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="p-3 pt-2">
-                            <p className="text-xs text-muted-foreground">{deal.clientName}</p>
-                            {(deal.value ?? 0) > 0 ? (
-                              <p className="text-sm font-bold text-primary mt-1">
-                                {formatCurrency(deal.value)}
-                              </p>
-                            ) : (
-                              <p className="text-[11px] font-medium text-muted-foreground/70 mt-1">
-                                valor na proposta
-                              </p>
-                            )}
-                            {dealProposals.length > 0 && (
-                              <div className="flex items-center gap-1.5 text-[10px] text-primary-foreground font-medium mt-2 bg-primary/90 w-max px-2 py-0.5 rounded border border-primary">
-                                <FileText className="w-3 h-3" /> {dealProposals.length} propostas
-                              </div>
-                            )}
-                          </CardContent>
-                        </Card>
-                      )
-                    })}
-                  {deals.filter((d) => d.stage === stage.id).length === 0 && (
-                    <div className="p-4 border-2 border-dashed rounded-lg text-center text-xs text-muted-foreground opacity-50">
-                      Nenhum negócio
-                    </div>
+            {etapas
+              .filter((s) => !filteredStage || s.id === filteredStage)
+              .map((stage) => (
+                <div
+                  key={stage.id}
+                  className={cn(
+                    'flex flex-col bg-muted/40 rounded-lg p-3 shrink-0 border-t-4 shadow-sm',
+                    filteredStage ? 'w-full max-w-3xl' : 'w-72',
                   )}
+                  style={{ borderTopColor: stage.color }}
+                >
+                  <h3 className="font-semibold text-foreground uppercase text-sm mb-3 flex justify-between items-center">
+                    {stage.label}
+                    <Badge
+                      variant="secondary"
+                      className="text-xs bg-white shadow-sm border border-border"
+                    >
+                      {dealsDoFunil.filter((d) => etapaDe(d) === stage.id).length}
+                    </Badge>
+                  </h3>
+                  <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                    {dealsDoFunil
+                      .filter((d) => etapaDe(d) === stage.id)
+                      .map((deal) => {
+                        const dealProposals = proposals.filter((p) => p.leadId === deal.id)
+                        return (
+                          <Card
+                            key={deal.id}
+                            className="cursor-pointer hover:border-primary hover:shadow-md transition-all duration-200 shadow-sm group relative bg-card"
+                            onClick={() => openDeal(deal)}
+                          >
+                            <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100">
+                              {(deal as any).etapa_id !== 'won' && etapaDe(deal) !== 'won' && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 bg-background/80 hover:bg-muted hover:text-primary"
+                                  aria-label={`Marcar ${deal.title} como ganho`}
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    marcarGanho(deal)
+                                  }}
+                                  title="Marcar como ganho"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                </Button>
+                              )}
+                              {etapaDe(deal) !== 'lost' && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 bg-background/80 hover:bg-destructive/10 hover:text-destructive"
+                                  aria-label={`Marcar ${deal.title} como perdido`}
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    setPerdaDeal(deal)
+                                    setMotivoPerdaId('')
+                                  }}
+                                  title="Marcar como perdido"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </Button>
+                              )}
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7 bg-background/80 hover:bg-muted"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  openDeal(deal)
+                                }}
+                                title="Editar"
+                                aria-label={`Editar ${deal.title}`}
+                              >
+                                <Edit className="w-3.5 h-3.5" />
+                              </Button>
+                            </div>
+                            <CardHeader className="p-3 pb-0 pr-10">
+                              <CardTitle className="text-sm font-medium leading-tight">
+                                {deal.title}
+                              </CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-3 pt-2">
+                              <p className="text-xs text-muted-foreground">{deal.clientName}</p>
+                              {(deal.value ?? 0) > 0 ? (
+                                <p className="text-sm font-bold text-primary mt-1">
+                                  {formatCurrency(deal.value)}
+                                </p>
+                              ) : (
+                                <p className="text-[11px] font-medium text-muted-foreground/70 mt-1">
+                                  valor na proposta
+                                </p>
+                              )}
+                              {dealProposals.length > 0 && (
+                                <div className="flex items-center gap-1.5 text-[10px] text-primary-foreground font-medium mt-2 bg-primary/90 w-max px-2 py-0.5 rounded border border-primary">
+                                  <FileText className="w-3 h-3" /> {dealProposals.length} propostas
+                                </div>
+                              )}
+                            </CardContent>
+                          </Card>
+                        )
+                      })}
+                    {dealsDoFunil.filter((d) => etapaDe(d) === stage.id).length === 0 && (
+                      <div className="p-4 border-2 border-dashed rounded-lg text-center text-xs text-muted-foreground opacity-50">
+                        Nenhum negócio
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
           </div>
         </TabsContent>
       </Tabs>
@@ -456,12 +619,14 @@ export default function CRM() {
           <form onSubmit={handleSave} className="space-y-4">
             <Input
               placeholder="Título da Oportunidade"
+              aria-label="Título da Oportunidade"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               required
             />
             <Input
               placeholder="Nome do Cliente"
+              aria-label="Nome do Cliente"
               value={formData.clientName}
               onChange={(e) => setFormData({ ...formData, clientName: e.target.value })}
               required
@@ -469,12 +634,14 @@ export default function CRM() {
             <div className="grid grid-cols-2 gap-4">
               <Input
                 placeholder="Telefone / WhatsApp"
+                aria-label="Telefone ou WhatsApp"
                 value={formData.phone || ''}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
               />
               <Input
                 type="email"
                 placeholder="E-mail"
+                aria-label="E-mail"
                 value={formData.email || ''}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               />
@@ -487,11 +654,8 @@ export default function CRM() {
                 type="number"
                 min={0}
                 step="0.01"
-                placeholder={
-                  formData.stage === 'proposal' || formData.stage === 'won'
-                    ? 'Valor da proposta (R$)'
-                    : 'Valor (R$) — opcional, preencha na proposta'
-                }
+                placeholder="Valor (R$) — opcional, preencha na proposta"
+                aria-label="Valor em reais"
                 value={formData.value || ''}
                 onChange={(e) => setFormData({ ...formData, value: Number(e.target.value) })}
               />
@@ -503,13 +667,13 @@ export default function CRM() {
             </div>
             <Select
               value={formData.stage}
-              onValueChange={(v: Deal['stage']) => setFormData({ ...formData, stage: v })}
+              onValueChange={(v: string) => setFormData({ ...formData, stage: v })}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Estágio" />
               </SelectTrigger>
               <SelectContent>
-                {STAGES.map((s) => (
+                {etapas.map((s) => (
                   <SelectItem key={s.id} value={s.id}>
                     {s.label}
                   </SelectItem>
@@ -518,6 +682,7 @@ export default function CRM() {
             </Select>
             <Textarea
               placeholder="Anotações e observações..."
+              aria-label="Anotações e observações"
               value={formData.notes || ''}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               className="resize-none h-24"
@@ -581,6 +746,55 @@ export default function CRM() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Diálogo de perda: exige motivo do catálogo */}
+      <Dialog
+        open={!!perdaDeal}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPerdaDeal(null)
+            setMotivoPerdaId('')
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Registrar perda</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Por que o negócio{' '}
+            <span className="font-medium text-foreground">{perdaDeal?.title}</span> foi perdido?
+          </p>
+          <Select value={motivoPerdaId} onValueChange={setMotivoPerdaId}>
+            <SelectTrigger aria-label="Motivo da perda">
+              <SelectValue placeholder="Selecione o motivo" />
+            </SelectTrigger>
+            <SelectContent>
+              {motivosPerda
+                .filter((m) => m.ativo)
+                .map((m) => (
+                  <SelectItem key={m.id} value={m.id}>
+                    {m.nome}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setPerdaDeal(null)
+                setMotivoPerdaId('')
+              }}
+            >
+              Cancelar
+            </Button>
+            <Button variant="destructive" disabled={!motivoPerdaId} onClick={confirmarPerda}>
+              Registrar perda
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
 

@@ -160,14 +160,17 @@ migrate(
     const funisColId = funisCol.id
     const motColId = motCol.id
     let mudouDeals = false
-    const addField = (field) => {
-      const nome = field.get('name')
+    // Formato comprovado do projeto (0010_update_transactions.js): getByName
+    // no campo existente e col.fields.add(new XxxField({...})). O nome vem do
+    // objeto simples (não de field.get(...), que não existe nesta plataforma).
+    const addField = (nome, field) => {
       if (!dealsCol.fields.getByName(nome)) {
         dealsCol.fields.add(field)
         mudouDeals = true
       }
     }
     addField(
+      'funil_id',
       new RelationField({
         name: 'funil_id',
         collectionId: funisColId,
@@ -175,8 +178,9 @@ migrate(
         cascadeDelete: false,
       }),
     )
-    addField(new TextField({ name: 'etapa_id', max: 100 }))
+    addField('etapa_id', new TextField({ name: 'etapa_id', max: 100 }))
     addField(
+      'motivo_perda_id',
       new RelationField({
         name: 'motivo_perda_id',
         collectionId: motColId,
@@ -184,7 +188,7 @@ migrate(
         cascadeDelete: false,
       }),
     )
-    addField(new DateField({ name: 'fechado_em' }))
+    addField('fechado_em', new DateField({ name: 'fechado_em' }))
     if (mudouDeals) app.save(dealsCol)
 
     // ------------------------------------------------------------------

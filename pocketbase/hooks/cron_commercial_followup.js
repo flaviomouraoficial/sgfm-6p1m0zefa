@@ -1,93 +1,142 @@
+// Lembrete diário de follow-up comercial — roda às 07:00.
+//
+// ATUALIZAÇÃO 08/12/2026: antes este hook olhava SÓ v1_reunioes_comerciais,
+// tabela que tem 1 registro desde sempre. Resultado: rodava todo dia e não
+// encontrava nada para cobrar. Agora olha também v1_deals, onde está o funil
+// inteiro (campos proximo_passo e data_proximo_passo, migração 0103).
+//
+// O negócio entra na cobrança quando:
+//   - data_proximo_passo <= hoje
+//   - não está ganho nem perdido
+//   - não está encerrado por motivo de perda
 cronAdd('commercial_followup_reminder', '0 7 * * *', () => {
-  const todayStr = new Date().toISOString().split('T')[0] // 'YYYY-MM-DD'
+  const hoje = new Date().toISOString().split('T')[0] // 'YYYY-MM-DD'
+  const logger = $app.logger()
 
-  // Buscar reuniões comerciais onde data_proximo_contato <= hoje e resultado != 'Fechou' e != 'Não qualificado'
-  // No PocketBase v1_reunioes_comerciais, data_proximo_contato é texto ('YYYY-MM-DD' ou similar)
+  // ---------- 1. Negócios do funil com próximo passo vencido ----------
+  let deals = []
+  try {
+    deals = $app.findRecordsByFilter(
+      'v1_deals',
+      "data_proximo_passo != '' && data_proximo_passo <= {:hoje}" +
+        " && stage != 'won' && stage != 'lost'",
+      'data_proximo_passo',
+      200,
+      0,
+      { hoje: hoje + ' 23:59:59.999Z' },
+    )
+  } catch (err) {
+    logger.error('followup: erro ao consultar v1_deals', 'err', err.message)
+  }
+
+  // ---------- 2. Reuniões comerciais (comportamento original preservado) ----------
   let reunioes = []
   try {
     reunioes = $app.findRecordsByFilter(
       'v1_reunioes_comerciais',
-      `data_proximo_contato != '' && data_proximo_contato <= '${todayStr}' && resultado != 'Fechou' && resultado != 'Não qualificado'`,
-      '-data_proximo_contato',
+      "data_proximo_contato != '' && data_proximo_contato <= {:hoje}" +
+        " && resultado != 'Fechou' && resultado != 'Não qualificado'",
+      'data_proximo_contato',
       200,
       0,
+      { hoje: hoje },
     )
   } catch (err) {
-    $app.logger().error('commercial_followup_reminder: error querying meetings', 'err', err.message)
+    logger.error('followup: erro ao consultar v1_reunioes_comerciais', 'err', err.message)
+  }
+
+  if (deals.length === 0 && reunioes.length === 0) {
+    logger.info('followup: nenhum follow-up pendente hoje')
     return
   }
 
-  if (!reunioes || reunioes.length === 0) {
-    $app.logger().info('commercial_followup_reminder: no pending follow-ups for today')
-    return
-  }
-
-  // Descobrir vendedores/admins responsáveis para receber as notificações
-  let targetUsers = []
+  // ---------- 3. Quem recebe a notificação ----------
+  let destinatarios = []
   try {
-    targetUsers = $app.findRecordsByFilter(
+    destinatarios = $app.findRecordsByFilter(
       'users',
-      `role = 'admin' || permissions ~ 'crm'`,
+      "role = 'admin' || permissions ~ 'crm'",
       '',
       50,
       0,
     )
-  } catch (err) {
-    $app
-      .logger()
-      .error('commercial_followup_reminder: error querying target users', 'err', err.message)
-  }
-
-  if (targetUsers.length === 0) {
+  } catch (_) {}
+  if (destinatarios.length === 0) {
     try {
-      targetUsers = $app.findRecordsByFilter('users', `role = 'admin'`, '', 10, 0)
+      destinatarios = $app.findRecordsByFilter('users', "role = 'admin'", '', 10, 0)
     } catch (_) {}
   }
-
-  if (targetUsers.length === 0) return
+  if (destinatarios.length === 0) {
+    logger.info('followup: nenhum destinatário configurado')
+    return
+  }
 
   const notifCol = $app.findCollectionByNameOrId('v1_notifications')
 
-  // Para evitar criar notificações duplicadas no mesmo dia para a mesma reunião,
-  // verificamos se já foi gerada notificação hoje com o nome do lead
-  reunioes.forEach((r) => {
-    const leadNome = r.getString('lead_nome') || 'Lead'
-    const empresa = r.getString('empresa') || ''
-    const proximoPasso = r.getString('proximo_passo') || 'Fazer contato'
-    const dataContato = r.getString('data_proximo_contato')
-    const atrasado = dataContato < todayStr
-
-    const title = atrasado
-      ? `🚨 Follow-up Atrasado: ${leadNome}`
-      : `📅 Follow-up de Hoje: ${leadNome}`
-
-    const message = `Follow-up com ${leadNome}${empresa ? ` (${empresa})` : ''} agendado para ${dataContato}. Próximo passo: ${proximoPasso}.`
-
-    targetUsers.forEach((u) => {
+  function avisar(titulo, mensagem) {
+    destinatarios.forEach((u) => {
       try {
-        // Verificar se já existe notificação não lida idêntica hoje
-        const existing = $app.findRecordsByFilter(
+        const jaTem = $app.findRecordsByFilter(
           'v1_notifications',
-          `user_id = '${u.id}' && title = '${title}' && is_read = false`,
+          'user_id = {:user} && title = {:title} && is_read = false',
           '',
           1,
           0,
+          { user: u.id, title: titulo },
         )
-        if (existing.length === 0) {
-          const notif = new Record(notifCol)
-          notif.set('user_id', u.id)
-          notif.set('title', title)
-          notif.set('message', message)
-          notif.set('is_read', false)
-          $app.save(notif)
-        }
+        if (jaTem.length > 0) return
+
+        const n = new Record(notifCol)
+        n.set('user_id', u.id)
+        n.set('title', titulo)
+        n.set('message', mensagem)
+        n.set('is_read', false)
+        $app.save(n)
       } catch (err) {
-        $app
-          .logger()
-          .error('commercial_followup_reminder: failed to create notif', 'err', err.message)
+        logger.error('followup: falha ao criar notificação', 'err', err.message)
       }
     })
+  }
+
+  // ---------- 4. Negócios ----------
+  deals.forEach((d) => {
+    const nome = d.getString('clientName') || d.getString('title') || 'Negócio'
+    const passo = d.getString('proximo_passo') || 'Definir o próximo passo'
+    const quando = (d.getString('data_proximo_passo') || '').substring(0, 10)
+    const atrasado = quando < hoje
+
+    avisar(
+      (atrasado ? '🚨 Follow-up atrasado: ' : '📅 Follow-up de hoje: ') + nome,
+      'Negócio "' +
+        (d.getString('title') || nome) +
+        '". Próximo passo: ' +
+        passo +
+        '. Agendado para ' +
+        quando +
+        '.',
+    )
   })
 
-  $app.logger().info('commercial_followup_reminder: completed', 'meetingsChecked', reunioes.length)
+  // ---------- 5. Reuniões ----------
+  reunioes.forEach((r) => {
+    const lead = r.getString('lead_nome') || 'Lead'
+    const empresa = r.getString('empresa') || ''
+    const passo = r.getString('proximo_passo') || 'Fazer contato'
+    const quando = r.getString('data_proximo_contato')
+    const atrasado = quando < hoje
+
+    avisar(
+      (atrasado ? '🚨 Follow-up atrasado: ' : '📅 Follow-up de hoje: ') + lead,
+      'Follow-up com ' +
+        lead +
+        (empresa ? ' (' + empresa + ')' : '') +
+        ' agendado para ' +
+        quando +
+        '. Próximo passo: ' +
+        passo +
+        '.',
+    )
+  })
+
+  logger.info('followup: concluído', 'deals', deals.length, 'reunioes', reunioes.length)
 })

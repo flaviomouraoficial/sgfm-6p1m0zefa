@@ -99,7 +99,17 @@ routerAdd('POST', '/backend/v1/captacao', (e) => {
         })
       }
       const funil = funis[0]
-      const etapas = Array.isArray(funil.get('etapas_json')) ? funil.get('etapas_json') : []
+      // No VM do PocketBase o campo JSON não volta como array JS nativo:
+      // Array.isArray() dá false e a etapa ficava vazia (negócio invisível no kanban).
+      let etapas = funil.get('etapas_json')
+      if (typeof etapas === 'string') {
+        try {
+          etapas = JSON.parse(etapas)
+        } catch (_) {
+          etapas = []
+        }
+      }
+      if (!etapas || typeof etapas.length !== 'number') etapas = []
       const primeiraEtapa = etapas.length > 0 ? String(etapas[0].id || '') : ''
 
       // Não cria negócio duplicado se este e-mail já tem negócio aberto no mesmo funil

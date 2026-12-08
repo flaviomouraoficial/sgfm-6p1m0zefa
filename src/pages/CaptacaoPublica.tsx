@@ -60,11 +60,19 @@ export default function CaptacaoPublica() {
           whatsapp: form.whatsapp,
           interesse: form.interesse,
           mensagem: form.mensagem,
+          consentimento: form.consentimento,
         }),
       })
       setSucesso(true)
     } catch (err: any) {
-      setErro(err?.response?.message || 'Não foi possível enviar. Tente novamente.')
+      // O backend devolve { error: '...' }; o PocketBase o expõe em response.data
+      const resposta = err?.response
+      setErro(
+        resposta?.error ||
+          resposta?.data?.error ||
+          resposta?.message ||
+          'Não foi possível enviar. Tente novamente.',
+      )
     } finally {
       setEnviando(false)
     }

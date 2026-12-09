@@ -11,6 +11,7 @@ import {
   type CrmFunil,
   type CrmMotivoPerda,
 } from '@/services/crmFunis'
+import { resolverEtapa, payloadComEtapa } from '@/lib/crm-etapas'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -191,27 +192,9 @@ export default function CRM() {
     )
   }
 
-  // Resolve a coluna do kanban em que o deal aparece: etapa_id nova quando
-  // existir; senão o mapeamento do stage legado (B2B) ou o stage puro.
-  const etapaDe = (d: any): string => {
-    if (d.etapa_id) {
-      // "won"/"lost" podem vir gravados como resultado, não como etapa do funil
-      if (etapas.some((e) => e.id === d.etapa_id)) return d.etapa_id
-    }
-    const stage = d.stage || 'lead'
-    if (eFunilB2b || !funil) {
-      const mapa: Record<string, string> = {
-        lead: 'prospeccao',
-        contact: 'reuniao',
-        proposal: 'proposta',
-        negotiation: 'negociacao',
-        won: 'won',
-        lost: 'lost',
-      }
-      return mapa[stage] || stage
-    }
-    return stage
-  }
+  // Coluna do kanban em que o negócio aparece. A regra única vive em
+  // src/lib/crm-etapas.ts: `etapa_id` manda, `stage` legado é só fallback.
+  const etapaDe = (d: any): string => resolverEtapa(d, funil?.tipo, etapas)
 
   const chartData = etapas.map((stage) => {
     const stageDeals = dealsDoFunil.filter((d) => etapaDe(d) === stage.id)
@@ -234,15 +217,18 @@ export default function CRM() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
+      // formData.stage guarda a ETAPA escolhida no Select. A regra única traduz
+      // para os dois campos: `etapa_id` (verdade) e `stage` (derivado).
+      // Antes, o update gravava só `stage` e o card voltava de coluna, porque a
+      // tela lê `etapa_id` primeiro.
+      const { stage: etapaEscolhida, ...resto } = formData
+      const dados = { ...resto, ...payloadComEtapa(etapaEscolhida, funil?.tipo, funil?.id) }
+
       if (selectedDeal) {
-        await updateDeal(selectedDeal.id, formData)
+        await updateDeal(selectedDeal.id, dados as Partial<Deal>)
         toast({ title: 'Sucesso', description: 'Negócio atualizado.' })
       } else {
-        await addDeal({
-          ...formData,
-          funil_id: funil?.id,
-          etapa_id: formData.stage,
-        })
+        await addDeal(dados as Partial<Deal>)
         toast({ title: 'Sucesso', description: 'Negócio criado.' })
       }
       setIsDialogOpen(false)
@@ -258,7 +244,7 @@ export default function CRM() {
         title: deal.title,
         clientName: deal.clientName,
         value: deal.value,
-        stage: (deal as any).etapa_id || deal.stage,
+        stage: deal.etapa_id || deal.stage,
         phone: deal.phone || '',
         email: deal.email || '',
         notes: deal.notes || '',
@@ -296,11 +282,10 @@ export default function CRM() {
     if (!perdaDeal || !motivoPerdaId) return
     try {
       await updateDeal(perdaDeal.id, {
-        stage: 'lost',
-        etapa_id: 'lost',
+        ...payloadComEtapa('lost', funil?.tipo),
         motivo_perda_id: motivoPerdaId,
         fechado_em: new Date().toISOString(),
-      } as any)
+      } as Partial<Deal>)
       toast({ title: 'Negócio perdido', description: 'Motivo registrado.' })
       setPerdaDeal(null)
       setMotivoPerdaId('')
@@ -317,10 +302,9 @@ export default function CRM() {
   const marcarGanho = async (deal: Deal) => {
     try {
       await updateDeal(deal.id, {
-        stage: 'won',
-        etapa_id: 'won',
+        ...payloadComEtapa('won', funil?.tipo),
         fechado_em: new Date().toISOString(),
-      } as any)
+      } as Partial<Deal>)
       toast({ title: 'Negócio ganho', description: 'Fechamento registrado.' })
     } catch (err) {
       toast({
@@ -528,7 +512,7 @@ export default function CRM() {
                             onClick={() => openDeal(deal)}
                           >
                             <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100">
-                              {(deal as any).etapa_id !== 'won' && etapaDe(deal) !== 'won' && (
+                              {etapaDe(deal) !== 'won' && (
                                 <Button
                                   variant="ghost"
                                   size="icon"

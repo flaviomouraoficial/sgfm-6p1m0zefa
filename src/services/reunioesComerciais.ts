@@ -7,6 +7,7 @@ import {
   computePains,
   computeObjections,
 } from '@/lib/assistente-comercial-data'
+import { payloadComEtapa, stageDerivado } from '@/lib/crm-etapas'
 
 export interface ReuniaoComercialRecord {
   id: string
@@ -80,6 +81,38 @@ export function mapResultToDealStage(
   }
 }
 
+/**
+ * Traduz o resultado da reunião na ETAPA do funil B2B. Antes esta camada gravava
+ * só o `stage` legado, e o negócio criado pelo Assistente não aparecia na tabela
+ * "Conversão por etapa" do Painel Comercial (que compara com ids de etapa).
+ */
+export function etapaDoResultado(resultado: string): string {
+  const stage = mapResultToDealStage(resultado)
+  switch (stage) {
+    case 'won':
+      return 'won'
+    case 'lost':
+      return 'lost'
+    case 'proposal':
+      return 'proposta'
+    case 'contact':
+      return 'reuniao'
+    default:
+      return 'prospeccao'
+  }
+}
+
+/** Funil B2B ativo, para o negócio criado pela reunião nascer dentro de um funil. */
+async function funilB2bId(): Promise<string | undefined> {
+  try {
+    const fs = await pb.collection('v1_crm_funis').getFullList({ requestKey: null })
+    const b2b = (fs as any[]).find((f) => f.tipo === 'b2b' && f.ativo !== false)
+    return b2b?.id
+  } catch {
+    return undefined
+  }
+}
+
 export async function listReunioesComerciais(limit = 50): Promise<ReuniaoComercialRecord[]> {
   try {
     const records = await pb
@@ -97,7 +130,6 @@ export async function listReunioesComerciais(limit = 50): Promise<ReuniaoComerci
 
 export async function listPendingFollowUps(): Promise<ReuniaoComercialRecord[]> {
   try {
-    const todayStr = new Date().toISOString().split('T')[0]
     // Reuniões com data_proximo_contato definida e que ainda não fecharam ou foram desqualificadas
     const records = await pb
       .collection('v1_reunioes_comerciais')
@@ -150,7 +182,10 @@ export async function registerFollowUpContact(
       const dealNotes = `${deal.notes ? `${deal.notes}\n` : ''}[Follow-up ${timestamp}]: ${anotacaoContato}`
       const dealPayload: any = { notes: dealNotes }
       if (novoResultado) {
-        dealPayload.stage = mapResultToDealStage(novoResultado)
+        // Mesma regra da tela: a etapa manda, o stage é derivado.
+        const etapa = etapaDoResultado(novoResultado)
+        dealPayload.etapa_id = etapa
+        dealPayload.stage = stageDerivado(etapa, 'b2b')
       }
       await pb.collection('v1_deals').update(reuniao.deal_id, dealPayload)
     } catch (dealErr) {
@@ -191,7 +226,10 @@ export async function saveReuniaoComercial(
 
   if (formData.leadName) {
     try {
-      const stage = mapResultToDealStage(formData.resultado)
+      // A etapa é a verdade; o stage sai derivado dela (regra única).
+      const etapa = etapaDoResultado(formData.resultado)
+      const funilId = await funilB2bId()
+      const etapaPayload = payloadComEtapa(etapa, 'b2b', funilId)
       const dealTitle = `${formData.company ? `${formData.company} — ` : ''}${productName}`
       const dealNotes = [
         `Reunião Assistente Comercial realizada em ${new Date().toLocaleDateString('pt-BR')}`,
@@ -237,7 +275,7 @@ export async function saveReuniaoComercial(
           title: dealTitle,
           clientName: formData.company || formData.leadName,
           value: price,
-          stage,
+          ...etapaPayload,
           notes: `${targetDeal.notes ? `${targetDeal.notes}\n\n---\n` : ''}${dealNotes}`,
         })
         dealId = updated.id
@@ -246,7 +284,7 @@ export async function saveReuniaoComercial(
           title: dealTitle,
           clientName: formData.company || formData.leadName,
           value: price,
-          stage,
+          ...etapaPayload,
           notes: dealNotes,
         })
         dealId = created.id

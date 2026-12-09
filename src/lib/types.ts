@@ -78,7 +78,15 @@ export type Deal = {
   title: string
   clientName: string
   value: number
-  stage: 'lead' | 'contact' | 'proposal' | 'won' | 'lost'
+  /** Etapa do funil — a VERDADE sobre onde o negócio está. */
+  etapa_id?: string
+  /** Derivado de `etapa_id` (compatibilidade). Nunca escrever sozinho. */
+  stage: 'lead' | 'contact' | 'proposal' | 'won' | 'lost' | string
+  funil_id?: string
+  motivo_perda_id?: string
+  fechado_em?: string
+  proximo_passo?: string
+  data_proximo_passo?: string
   createdAt: string
   phone?: string
   email?: string

@@ -9,8 +9,9 @@
 //   1. `etapa_id` é a verdade.
 //   2. `stage` é sempre derivado de `etapa_id`.
 //   3. Negócio sem `etapa_id` (legado) tem a etapa deduzida do `stage`.
-//   4. Negócio sem funil só assume o B2B quando tem cara de B2B; negócio de
-//      outro funil fica sem funil até alguém escolher — melhor sem do que errado.
+//   4. Negócio sem funil NÃO ganha funil aqui. Existem DOIS funis do tipo b2b
+//      ("B2B Consultivo" e "Social Selling"): escolher por tipo jogaria negócio
+//      no funil errado. Quem vincula é a migração 0105, que decide pela etapa.
 //
 // IMPORTANTE: o runtime dos hooks executa cada callback numa VM separada, sem
 // acesso a funções declaradas no topo do arquivo. Por isso a lógica se repete
@@ -39,24 +40,8 @@ onRecordCreate((e) => {
     }
     const RESULTADO = ['won', 'lost']
 
-    let funilId = rec.getString('funil_id')
-    const etapaOriginal = rec.getString('etapa_id')
+    const funilId = rec.getString('funil_id')
     const stage = rec.getString('stage')
-
-    // 4. Sem funil: só assume B2B quando o negócio é de B2B.
-    if (!funilId) {
-      const etapaParaDecidir = etapaOriginal || STAGE_PARA_ETAPA[stage] || stage
-      const ehB2b = !etapaParaDecidir || !!ETAPA_PARA_STAGE_B2B[etapaParaDecidir]
-      if (ehB2b) {
-        try {
-          const b2b = $app.findRecordsByFilter('v1_crm_funis', 'tipo = "b2b"', '', 1, 0)
-          if (b2b.length) {
-            rec.set('funil_id', b2b[0].id)
-            funilId = b2b[0].id
-          }
-        } catch (_) {}
-      }
-    }
 
     // Etapas que o funil realmente exibe (configuradas + Ganho/Perdido).
     let tipo = null
@@ -83,7 +68,7 @@ onRecordCreate((e) => {
     }
 
     // 3. Sem etapa → deduz do stage legado.
-    let etapaId = etapaOriginal
+    let etapaId = rec.getString('etapa_id')
     if (!etapaId && stage) {
       etapaId = STAGE_PARA_ETAPA[stage] || stage
       rec.set('etapa_id', etapaId)
@@ -147,23 +132,8 @@ onRecordUpdate((e) => {
     }
     const RESULTADO = ['won', 'lost']
 
-    let funilId = rec.getString('funil_id')
-    const etapaOriginal = rec.getString('etapa_id')
+    const funilId = rec.getString('funil_id')
     const stage = rec.getString('stage')
-
-    if (!funilId) {
-      const etapaParaDecidir = etapaOriginal || STAGE_PARA_ETAPA[stage] || stage
-      const ehB2b = !etapaParaDecidir || !!ETAPA_PARA_STAGE_B2B[etapaParaDecidir]
-      if (ehB2b) {
-        try {
-          const b2b = $app.findRecordsByFilter('v1_crm_funis', 'tipo = "b2b"', '', 1, 0)
-          if (b2b.length) {
-            rec.set('funil_id', b2b[0].id)
-            funilId = b2b[0].id
-          }
-        } catch (_) {}
-      }
-    }
 
     let tipo = null
     let visiveis = []
@@ -188,7 +158,7 @@ onRecordUpdate((e) => {
       } catch (_) {}
     }
 
-    let etapaId = etapaOriginal
+    let etapaId = rec.getString('etapa_id')
     if (!etapaId && stage) {
       etapaId = STAGE_PARA_ETAPA[stage] || stage
       rec.set('etapa_id', etapaId)

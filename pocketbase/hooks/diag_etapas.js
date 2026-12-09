@@ -1,9 +1,14 @@
 // DIAGNÓSTICO TEMPORÁRIO — Onda 1 do CRM. APAGAR depois de ler.
 //
-// Substitui o bootstrap (que não persiste log) por uma rota com caminho
-// aleatório. Devolve SÓ contagens agregadas: nenhum nome, e-mail, valor ou
-// qualquer dado de cliente. Não escreve nada.
-routerAdd('GET', '/backend/v1/diag-etapas-0970394834019153cc60242092b427fc', (c) => {
+// Rota com caminho aleatório. Devolve SÓ contagens agregadas: nenhum nome,
+// e-mail, valor ou qualquer dado de cliente. Não escreve nada.
+routerAdd('GET', '/backend/v1/diag-etapas-0970394834019153cc60242092b427fc', (e) => {
+  function contar(sql) {
+    const linhas = $app.db().newQuery(sql).all()
+    if (!linhas.length) return 0
+    return Number(linhas[0].get('qtd')) || 0
+  }
+
   const pares = []
   try {
     const linhas = $app
@@ -20,33 +25,34 @@ routerAdd('GET', '/backend/v1/diag-etapas-0970394834019153cc60242092b427fc', (c)
       })
     }
   } catch (err) {
-    return c.json(500, { erro: err && err.message ? err.message : String(err) })
+    return e.json(500, { erro: err && err.message ? err.message : String(err) })
   }
 
-  const total = $app.db().newQuery('SELECT COUNT(*) AS qtd FROM v1_deals').one()
-  const divergentes = $app
-    .db()
-    .newQuery(
+  const funis = []
+  try {
+    const fs = $app.db().newQuery('SELECT id, nome, tipo, ativo FROM v1_crm_funis').all()
+    for (let i = 0; i < fs.length; i++) {
+      funis.push({
+        id: String(fs[i].get('id')),
+        nome: String(fs[i].get('nome')),
+        tipo: String(fs[i].get('tipo')),
+      })
+    }
+  } catch (_) {}
+
+  return e.json(200, {
+    total: contar('SELECT COUNT(*) AS qtd FROM v1_deals'),
+    divergentes: contar(
       'SELECT COUNT(*) AS qtd FROM v1_deals WHERE ' +
         "(stage = 'won' AND (etapa_id IS NULL OR etapa_id <> 'won')) OR " +
         "(stage = 'lost' AND (etapa_id IS NULL OR etapa_id <> 'lost'))",
-    )
-    .one()
-  const semFunil = $app
-    .db()
-    .newQuery("SELECT COUNT(*) AS qtd FROM v1_deals WHERE funil_id IS NULL OR funil_id = ''")
-    .one()
-  const funis = $app.db().newQuery('SELECT id, nome, tipo FROM v1_crm_funis').all()
-
-  return c.json(200, {
-    total: Number(total.get('qtd')) || 0,
-    divergentes: Number(divergentes.get('qtd')) || 0,
-    sem_funil: Number(semFunil.get('qtd')) || 0,
+    ),
+    sem_funil: contar(
+      "SELECT COUNT(*) AS qtd FROM v1_deals WHERE funil_id IS NULL OR funil_id = ''",
+    ),
+    ganhos: contar("SELECT COUNT(*) AS qtd FROM v1_deals WHERE etapa_id = 'won'"),
+    perdidos: contar("SELECT COUNT(*) AS qtd FROM v1_deals WHERE etapa_id = 'lost'"),
     pares: pares,
-    funis: funis.map((f) => ({
-      id: String(f.get('id')),
-      nome: String(f.get('nome')),
-      tipo: String(f.get('tipo')),
-    })),
+    funis: funis,
   })
 })

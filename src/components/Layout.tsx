@@ -174,7 +174,13 @@ const menuGroups = [
     icon: Briefcase,
     roles: ['admin'],
     items: [
-      { name: 'Funil de Vendas', href: '/admin/funil', icon: PieChart, roles: ['admin'], func: 'crm' },
+      {
+        name: 'Funil de Vendas',
+        href: '/admin/funil',
+        icon: PieChart,
+        roles: ['admin'],
+        func: 'crm',
+      },
       {
         name: 'Painel Comercial',
         href: '/admin/painel-comercial',
@@ -183,7 +189,13 @@ const menuGroups = [
         func: 'painel_comercial',
       },
       { name: 'Assistente Comercial', href: '/admin/assistente', icon: Sparkles, roles: ['admin'] },
-      { name: 'Orçamentos', href: '/admin/orcamentos', icon: FileSpreadsheet, roles: ['admin'], func: 'orcamentos' },
+      {
+        name: 'Orçamentos',
+        href: '/admin/orcamentos',
+        icon: FileSpreadsheet,
+        roles: ['admin'],
+        func: 'orcamentos',
+      },
       {
         name: 'Pesquisa de Satisfação',
         href: '/admin/pesquisa-satisfacao',
@@ -191,9 +203,27 @@ const menuGroups = [
         roles: ['admin'],
         func: 'pesquisa_satisfacao',
       },
-      { name: 'Propostas', href: '/admin/propostas', icon: FileText, roles: ['admin'], func: 'propostas' },
-      { name: 'Contratos', href: '/admin/contratos', icon: FileText, roles: ['admin'], func: 'contratos' },
-      { name: 'Prontuários', href: '/admin/prontuarios', icon: ClipboardList, roles: ['admin'], func: 'prontuarios' },
+      {
+        name: 'Propostas',
+        href: '/admin/propostas',
+        icon: FileText,
+        roles: ['admin'],
+        func: 'propostas',
+      },
+      {
+        name: 'Contratos',
+        href: '/admin/contratos',
+        icon: FileText,
+        roles: ['admin'],
+        func: 'contratos',
+      },
+      {
+        name: 'Prontuários',
+        href: '/admin/prontuarios',
+        icon: ClipboardList,
+        roles: ['admin'],
+        func: 'prontuarios',
+      },
       { name: 'Calculadora', href: '/admin/calculadora', icon: Calculator, roles: ['admin'] },
     ],
   },
@@ -202,9 +232,14 @@ const menuGroups = [
     icon: DollarSign,
     roles: ['admin'],
     items: [
-      { name: 'Financeiro', href: '/admin/financeiro', icon: DollarSign, roles: ['admin'], func: 'financeiro' },
       {
->>>>>>>
+        name: 'Financeiro',
+        href: '/admin/financeiro',
+        icon: DollarSign,
+        roles: ['admin'],
+        func: 'financeiro',
+      },
+      {
         name: 'Reforma Tributária',
         href: '/admin/reforma-tributaria',
         icon: Landmark,
@@ -518,6 +553,7 @@ function SidebarContent({
                       {group.items
                         .filter((item: any) => {
                           if (item.roles.includes('admin') && checkIsAdmin(user)) return true
+                          if (item.func && !podeConsultar(user, item.func)) return false
                           if (!item.roles.includes(user?.role || 'mentee')) return false
                           if (item.perm) {
                             const perms = user?.permissions
@@ -587,6 +623,7 @@ function SidebarContent({
                     {group.items
                       .filter((item: any) => {
                         if (item.roles.includes('admin') && checkIsAdmin(user)) return true
+                        if (item.func && !podeConsultar(user, item.func)) return false
                         if (!item.roles.includes(user?.role || 'mentee')) return false
                         if (item.perm) {
                           const perms = user?.permissions

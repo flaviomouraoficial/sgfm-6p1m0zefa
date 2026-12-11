@@ -15,8 +15,11 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Plus, Edit2, Trash2, ShieldCheck, User } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
+import { useAuth } from '@/hooks/use-auth'
 import { UserDialog } from '@/components/users/UserDialog'
 import { AccessProfilesManager } from '@/components/users/AccessProfilesManager'
+import { DialogPermissoesUsuario } from '@/components/users/DialogPermissoesUsuario'
+import { buscarPermissoesDoUsuario, type MatrizPermissoes } from '@/lib/permissoes'
 
 type Profile = {
   id: string
@@ -27,11 +30,26 @@ type Profile = {
 }
 
 export default function Usuarios() {
+  const { user: usuarioLogado } = useAuth()
   const [users, setUsers] = useState<Profile[]>([])
   const [loading, setLoading] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingUser, setEditingUser] = useState<Profile | null>(null)
+  const [permissoesAlvo, setPermissoesAlvo] = useState<Profile | null>(null)
+  const [permissoesIniciais, setPermissoesIniciais] = useState<MatrizPermissoes | null>(null)
+  const [funisIniciais, setFunisIniciais] = useState<string[] | null>(null)
+  const [dialogPermissoesOpen, setDialogPermissoesOpen] = useState(false)
   const { toast } = useToast()
+
+  const abrirPermissoes = async (user: Profile) => {
+    setPermissoesAlvo(user)
+    setPermissoesIniciais(null)
+    setFunisIniciais(null)
+    const reg = await buscarPermissoesDoUsuario(user.id)
+    setPermissoesIniciais(reg?.permissoes ?? null)
+    setFunisIniciais(reg?.funis_autorizados ?? null)
+    setDialogPermissoesOpen(true)
+  }
 
   const fetchUsers = async () => {
     try {
@@ -187,6 +205,15 @@ export default function Usuarios() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => abrirPermissoes(user)}
+                              title="Permissões granulares"
+                              aria-label={`Permissões de ${user.email}`}
+                            >
+                              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                            </Button>
                             <Button variant="ghost" size="icon" onClick={() => handleEdit(user)}>
                               <Edit2 className="w-4 h-4 text-accent" />
                             </Button>
@@ -219,6 +246,16 @@ export default function Usuarios() {
         onOpenChange={setDialogOpen}
         user={editingUser}
         onSave={handleSaveUser}
+      />
+
+      <DialogPermissoesUsuario
+        open={dialogPermissoesOpen}
+        onOpenChange={setDialogPermissoesOpen}
+        usuario={permissoesAlvo}
+        permissoesIniciais={permissoesIniciais}
+        funisIniciais={funisIniciais}
+        atualizadoPor={usuarioLogado?.email || ''}
+        onSalvo={fetchUsers}
       />
     </div>
   )

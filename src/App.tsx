@@ -5,6 +5,8 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { useMainStore } from '@/stores/main'
 import { useFinanceStore } from '@/stores/finance'
 import { AuthProvider, useAuth, checkIsAdmin } from '@/hooks/use-auth'
+import { PermissoesProvider } from '@/hooks/use-permissoes'
+import { RotaProtegida } from '@/components/RotaProtegida'
 import { useRealtime } from '@/hooks/use-realtime'
 import { Toaster } from '@/components/ui/toaster'
 import { useToast } from '@/hooks/use-toast'
@@ -653,56 +655,264 @@ export default function App() {
               >
                 <Route index element={<Index />} />
                 <Route path="dashboard" element={<SaasDashboard />} />
-                <Route path="agenda" element={<Agenda />} />
-                <Route path="clientes" element={<Clientes />} />
-                <Route path="funil" element={<CRM />} />
-                <Route path="painel-comercial" element={<PainelComercial />} />
+                <Route
+                  path="agenda"
+                  element={
+                    <RotaProtegida funcionalidade="agenda">
+                      <Agenda />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="clientes"
+                  element={
+                    <RotaProtegida funcionalidade="clientes">
+                      <Clientes />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="funil"
+                  element={
+                    <RotaProtegida funcionalidade="crm">
+                      <CRM />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="painel-comercial"
+                  element={
+                    <RotaProtegida funcionalidade="painel_comercial">
+                      <PainelComercial />
+                    </RotaProtegida>
+                  }
+                />
                 <Route path="assistente" element={<AssistenteComercial />} />
-                <Route path="propostas" element={<Propostas />} />
-                <Route path="contratos" element={<Contratos />} />
-                <Route path="financeiro" element={<Financeiro />} />
+                <Route
+                  path="propostas"
+                  element={
+                    <RotaProtegida funcionalidade="propostas">
+                      <Propostas />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="contratos"
+                  element={
+                    <RotaProtegida funcionalidade="contratos">
+                      <Contratos />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="financeiro"
+                  element={
+                    <RotaProtegida funcionalidade="financeiro">
+                      <Financeiro />
+                    </RotaProtegida>
+                  }
+                />
                 <Route path="reforma-tributaria" element={<ReformaTributaria />} />
-                <Route path="biblioteca" element={<Biblioteca />} />
-                <Route path="relatorios" element={<Relatorios />} />
+                <Route
+                  path="biblioteca"
+                  element={
+                    <RotaProtegida funcionalidade="biblioteca">
+                      <Biblioteca />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="relatorios"
+                  element={
+                    <RotaProtegida funcionalidade="relatorios">
+                      <Relatorios />
+                    </RotaProtegida>
+                  }
+                />
                 <Route path="analytics" element={<FinancialAnalytics />} />
                 <Route path="logs" element={<PaymentLogs />} />
-                <Route path="prontuarios" element={<Prontuarios />} />
+                <Route
+                  path="prontuarios"
+                  element={
+                    <RotaProtegida funcionalidade="prontuarios">
+                      <Prontuarios />
+                    </RotaProtegida>
+                  }
+                />
                 <Route path="recibos" element={<Recibos />} />
                 <Route path="central-relatorios" element={<CentralRelatorios />} />
                 <Route path="calculadora" element={<Calculadora />} />
-                <Route path="orcamentos" element={<OrcamentosPage />} />
-                <Route path="pesquisa-satisfacao" element={<PesquisaAdmin />} />
-                <Route path="assessments" element={<AssessmentAdmin />} />
-                <Route path="disc" element={<DiscAdmin />} />
-                <Route path="disc/results" element={<DiscResults />} />
-                <Route path="painel" element={<Usuarios />} />
-                <Route path="configuracoes" element={<Configuracoes />} />
-                <Route path="estoque/produtos" element={<ProdutosPage />} />
-                <Route path="estoque/entradas" element={<EntradasEstoquePage />} />
-                <Route path="estoque/vendas" element={<VendasMateriaisPage />} />
-                <Route path="estoque/relatorios" element={<RelatoriosEstoquePage />} />
+                <Route
+                  path="orcamentos"
+                  element={
+                    <RotaProtegida funcionalidade="orcamentos">
+                      <OrcamentosPage />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="pesquisa-satisfacao"
+                  element={
+                    <RotaProtegida funcionalidade="pesquisa_satisfacao">
+                      <PesquisaAdmin />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="assessments"
+                  element={
+                    <RotaProtegida funcionalidade="saas_diagnosticos">
+                      <AssessmentAdmin />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="disc"
+                  element={
+                    <RotaProtegida funcionalidade="saas_diagnosticos">
+                      <DiscAdmin />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="disc/results"
+                  element={
+                    <RotaProtegida funcionalidade="saas_diagnosticos">
+                      <DiscResults />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="painel"
+                  element={
+                    <RotaProtegida funcionalidade="usuarios">
+                      <Usuarios />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="configuracoes"
+                  element={
+                    <RotaProtegida funcionalidade="configuracoes">
+                      <Configuracoes />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="estoque/produtos"
+                  element={
+                    <RotaProtegida funcionalidade="estoque">
+                      <ProdutosPage />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="estoque/entradas"
+                  element={
+                    <RotaProtegida funcionalidade="estoque">
+                      <EntradasEstoquePage />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="estoque/vendas"
+                  element={
+                    <RotaProtegida funcionalidade="estoque">
+                      <VendasMateriaisPage />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="estoque/relatorios"
+                  element={
+                    <RotaProtegida funcionalidade="estoque">
+                      <RelatoriosEstoquePage />
+                    </RotaProtegida>
+                  }
+                />
                 <Route path="saas/dashboard" element={<Navigate to="/admin/dashboard" replace />} />
                 <Route path="saas/packages" element={<SaasSettings />} />
                 <Route path="saas/settings" element={<SaasSettings />} />
-                <Route path="saas/results" element={<SaasResults />} />
-                <Route path="saas/protensora" element={<ProtensoraDashboardAdmin />} />
-                <Route path="saas/protensora/trilhas" element={<ProtensoraTrilhasAdmin />} />
+                <Route
+                  path="saas/results"
+                  element={
+                    <RotaProtegida funcionalidade="saas_diagnosticos">
+                      <SaasResults />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="saas/protensora"
+                  element={
+                    <RotaProtegida funcionalidade="protensora">
+                      <ProtensoraDashboardAdmin />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="saas/protensora/trilhas"
+                  element={
+                    <RotaProtegida funcionalidade="protensora">
+                      <ProtensoraTrilhasAdmin />
+                    </RotaProtegida>
+                  }
+                />
                 <Route
                   path="saas/protensora/modulos/:moduloId/unidades"
-                  element={<ProtensoraUnidadesAdmin />}
+                  element={
+                    <RotaProtegida funcionalidade="protensora">
+                      <ProtensoraUnidadesAdmin />
+                    </RotaProtegida>
+                  }
                 />
                 <Route
                   path="saas/protensora/unidades/:unidadeId/questoes"
-                  element={<ProtensoraQuestoesAdmin />}
+                  element={
+                    <RotaProtegida funcionalidade="protensora">
+                      <ProtensoraQuestoesAdmin />
+                    </RotaProtegida>
+                  }
                 />
-                <Route path="saas/protensora/niveis" element={<ProtensoraNiveisAdmin />} />
-                <Route path="saas/protensora/conquistas" element={<ProtensoraConquistasAdmin />} />
+                <Route
+                  path="saas/protensora/niveis"
+                  element={
+                    <RotaProtegida funcionalidade="protensora">
+                      <ProtensoraNiveisAdmin />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="saas/protensora/conquistas"
+                  element={
+                    <RotaProtegida funcionalidade="protensora">
+                      <ProtensoraConquistasAdmin />
+                    </RotaProtegida>
+                  }
+                />
                 <Route
                   path="saas/protensora/participantes"
-                  element={<ProtensoraParticipantesAdmin />}
+                  element={
+                    <RotaProtegida funcionalidade="protensora">
+                      <ProtensoraParticipantesAdmin />
+                    </RotaProtegida>
+                  }
                 />
-                <Route path="saas/protensora/caminhos" element={<ProtensoraCaminhosAdmin />} />
-                <Route path="saas/links" element={<SaasLinks />} />
+                <Route
+                  path="saas/protensora/caminhos"
+                  element={
+                    <RotaProtegida funcionalidade="protensora">
+                      <ProtensoraCaminhosAdmin />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="saas/links"
+                  element={
+                    <RotaProtegida funcionalidade="saas_diagnosticos">
+                      <SaasLinks />
+                    </RotaProtegida>
+                  }
+                />
                 <Route path="saas/credits" element={<SaasCreditsAdmin />} />
               </Route>
 
@@ -770,6 +980,7 @@ export default function App() {
         </BrowserRouter>
         <NotificationFloating />
         <OnboardingTour />
+        <PermissoesProvider />
       </AuthProvider>
       <Toaster />
     </EnvGuard>

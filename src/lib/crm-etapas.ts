@@ -39,6 +39,7 @@ export const STAGE_PARA_ETAPA: Record<string, string> = {
 export const ETAPA_PARA_STAGE_B2B: Record<string, string> = {
   prospeccao: 'lead',
   reuniao: 'contact',
+  elaboracao_proposta: 'proposal',
   proposta: 'proposal',
   negociacao: 'negotiation',
   fechamento: 'negotiation',

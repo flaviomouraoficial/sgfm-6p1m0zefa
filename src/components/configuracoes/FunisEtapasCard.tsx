@@ -70,6 +70,12 @@ export function FunisEtapasCard() {
     setFunis((fs) => fs.map((f) => (f.id === funil.id ? { ...f, etapas: novasEtapas } : f)))
   }
 
+  const renomearEtapa = (id: string, label: string) => {
+    if (!funil) return
+    const novasEtapas = etapas.map((e) => (e.id === id ? { ...e, label } : e))
+    setFunis((fs) => fs.map((f) => (f.id === funil.id ? { ...f, etapas: novasEtapas } : f)))
+  }
+
   const persistirEtapas = async () => {
     if (!funil) return
     try {
@@ -146,7 +152,12 @@ export function FunisEtapasCard() {
                         aria-hidden="true"
                       />
                       <span className="text-xs text-muted-foreground w-5">{idx + 1}.</span>
-                      <span className="text-sm flex-1">{etapa.label}</span>
+                      <Input
+                        value={etapa.label}
+                        onChange={(e) => renomearEtapa(etapa.id, e.target.value)}
+                        aria-label={`Nome da etapa ${idx + 1}`}
+                        className="h-8 flex-1"
+                      />
                       <button
                         type="button"
                         aria-label={`Remover etapa ${etapa.label}`}

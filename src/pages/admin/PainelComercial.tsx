@@ -47,6 +47,7 @@ interface DealCru {
 const corEtapas: Record<string, string> = {
   prospeccao: '#94a3b8',
   reuniao: '#3b82f6',
+  elaboracao_proposta: '#f97316',
   proposta: '#f59e0b',
   negociacao: '#8b5cf6',
   fechamento: '#10b981',

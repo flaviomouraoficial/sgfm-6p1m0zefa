@@ -32,6 +32,7 @@ onRecordCreate((e) => {
     const ETAPA_PARA_STAGE_B2B = {
       prospeccao: 'lead',
       reuniao: 'contact',
+      elaboracao_proposta: 'proposal',
       proposta: 'proposal',
       negociacao: 'negotiation',
       fechamento: 'negotiation',
@@ -124,6 +125,7 @@ onRecordUpdate((e) => {
     const ETAPA_PARA_STAGE_B2B = {
       prospeccao: 'lead',
       reuniao: 'contact',
+      elaboracao_proposta: 'proposal',
       proposta: 'proposal',
       negociacao: 'negotiation',
       fechamento: 'negotiation',

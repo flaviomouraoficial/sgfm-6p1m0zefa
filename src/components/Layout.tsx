@@ -166,6 +166,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import pb from '@/lib/pocketbase/client'
+import { podeConsultar } from '@/lib/permissoes'
 
 const menuGroups = [
   {
@@ -173,24 +174,26 @@ const menuGroups = [
     icon: Briefcase,
     roles: ['admin'],
     items: [
-      { name: 'Funil de Vendas', href: '/admin/funil', icon: PieChart, roles: ['admin'] },
+      { name: 'Funil de Vendas', href: '/admin/funil', icon: PieChart, roles: ['admin'], func: 'crm' },
       {
         name: 'Painel Comercial',
         href: '/admin/painel-comercial',
         icon: BarChart3,
         roles: ['admin'],
+        func: 'painel_comercial',
       },
       { name: 'Assistente Comercial', href: '/admin/assistente', icon: Sparkles, roles: ['admin'] },
-      { name: 'Orçamentos', href: '/admin/orcamentos', icon: FileSpreadsheet, roles: ['admin'] },
+      { name: 'Orçamentos', href: '/admin/orcamentos', icon: FileSpreadsheet, roles: ['admin'], func: 'orcamentos' },
       {
         name: 'Pesquisa de Satisfação',
         href: '/admin/pesquisa-satisfacao',
         icon: Star,
         roles: ['admin'],
+        func: 'pesquisa_satisfacao',
       },
-      { name: 'Propostas', href: '/admin/propostas', icon: FileText, roles: ['admin'] },
-      { name: 'Contratos', href: '/admin/contratos', icon: FileText, roles: ['admin'] },
-      { name: 'Prontuários', href: '/admin/prontuarios', icon: ClipboardList, roles: ['admin'] },
+      { name: 'Propostas', href: '/admin/propostas', icon: FileText, roles: ['admin'], func: 'propostas' },
+      { name: 'Contratos', href: '/admin/contratos', icon: FileText, roles: ['admin'], func: 'contratos' },
+      { name: 'Prontuários', href: '/admin/prontuarios', icon: ClipboardList, roles: ['admin'], func: 'prontuarios' },
       { name: 'Calculadora', href: '/admin/calculadora', icon: Calculator, roles: ['admin'] },
     ],
   },
@@ -199,8 +202,9 @@ const menuGroups = [
     icon: DollarSign,
     roles: ['admin'],
     items: [
-      { name: 'Financeiro', href: '/admin/financeiro', icon: DollarSign, roles: ['admin'] },
+      { name: 'Financeiro', href: '/admin/financeiro', icon: DollarSign, roles: ['admin'], func: 'financeiro' },
       {
+>>>>>>>
         name: 'Reforma Tributária',
         href: '/admin/reforma-tributaria',
         icon: Landmark,

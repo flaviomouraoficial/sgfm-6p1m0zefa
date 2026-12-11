@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T18:39:53.425Z",
+  "generatedAt": "2026-12-11T19:00:44.450Z",
   "collections": [
     {
       "name": "users",
@@ -6739,6 +6739,45 @@
         }
       ],
       "indexes": ["CREATE UNIQUE INDEX idx_crm_motivos_nome ON v1_crm_motivos_perda (nome)"]
+    },
+    {
+      "name": "v1_user_permissions",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id = user_id || @request.auth.role = 'admin'",
+        "view": "@request.auth.id = user_id || @request.auth.role = 'admin'",
+        "create": "@request.auth.role = 'admin'",
+        "update": "@request.auth.role = 'admin'",
+        "delete": "@request.auth.role = 'admin'"
+      },
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "permissoes",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "funis_autorizados",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "atualizado_por",
+          "type": "text",
+          "required": false,
+          "system": false
+        }
+      ],
+      "indexes": []
     }
   ]
 }

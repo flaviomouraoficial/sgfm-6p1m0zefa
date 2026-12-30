@@ -27,6 +27,8 @@ import {
 import type { Scores } from '@/lib/termometro-data'
 import { TL_NAVY, TL_ORANGE, TL_NAVY_SUAVE, TL_CINZA_FUNDO } from '@/lib/termometro-data'
 import LogoTermometro from '@/components/LogoTermometro'
+import { TermometroPrint } from '@/components/termometro/TermometroPrint'
+import { baixarPdfTermometro, carregarLogoDataUrl } from '@/lib/termometro-pdf'
 import pb from '@/lib/pocketbase/client'
 
 const STORE_KEY = 'termometro-lideranca-v1'
@@ -84,6 +86,7 @@ export default function TermometroPage() {
   const [erroEnvio, setErroEnvio] = useState<string | null>(null)
   const [ctxCursor, setCtxCursor] = useState(0)
   const [prepMode, setPrepMode] = useState(false)
+  const [gerandoPdf, setGerandoPdf] = useState(false)
 
   useEffect(() => {
     try {
@@ -280,6 +283,41 @@ export default function TermometroPage() {
       /* ignore */
     }
     toast({ title: 'Reiniciado', description: 'Diagnóstico reiniciado.' })
+  }
+
+  // ---- PDF ----
+  async function baixarPdf() {
+    if (!scores) return
+    setGerandoPdf(true)
+    try {
+      const logoDataUrl = await carregarLogoDataUrl()
+      baixarPdfTermometro({
+        nome: estado.user.name.trim(),
+        email: estado.user.email.trim(),
+        whatsapp: estado.user.phone,
+        segmento: estado.ctx.segmento || '',
+        data: new Date().toISOString(),
+        scores,
+        preparando,
+        prep: estado.prep,
+        abertas: estado.open,
+        ctx: estado.ctx,
+        logoDataUrl,
+      })
+      toast({
+        title: 'PDF gerado',
+        description: 'O download do seu diagnóstico foi iniciado.',
+      })
+    } catch (err) {
+      console.error('Falha ao gerar o PDF:', err)
+      toast({
+        title: 'Não foi possível gerar o PDF',
+        description: 'Tente novamente em instantes.',
+        variant: 'destructive',
+      })
+    } finally {
+      setGerandoPdf(false)
+    }
   }
 
   // ---- Resultado ----
@@ -1075,6 +1113,9 @@ export default function TermometroPage() {
             </Card>
 
             <div className="flex flex-wrap gap-2">
+              <Button onClick={baixarPdf} disabled={gerandoPdf || !scores}>
+                {gerandoPdf ? 'Gerando PDF…' : 'Baixar PDF'}
+              </Button>
               <Button variant="outline" onClick={() => window.print()}>
                 Imprimir
               </Button>
@@ -1102,6 +1143,22 @@ export default function TermometroPage() {
           </div>
         )}
       </main>
+
+      {/* Relatório de impressão dedicado — único conteúdo visível na impressão */}
+      {scores && (
+        <TermometroPrint
+          nome={estado.user.name.trim()}
+          email={estado.user.email.trim()}
+          whatsapp={estado.user.phone}
+          segmento={estado.ctx.segmento || ''}
+          dataISO={new Date().toISOString()}
+          scores={scores}
+          preparando={preparando}
+          prep={estado.prep}
+          abertas={estado.open}
+          ctx={estado.ctx}
+        />
+      )}
     </div>
   )
 }

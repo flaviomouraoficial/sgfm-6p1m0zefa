@@ -162,7 +162,6 @@ export default function DiscAdmin() {
         <div className="flex-1">
           <div className="flex items-center gap-4 mb-2">
             <h1 className="text-3xl font-bold tracking-tight">Assessment DISC</h1>
-            <CopiarLinkButton caminho="/disc" label="Copiar link público" />
             <Button variant="secondary" size="sm" onClick={() => navigate('/admin/disc/results')}>
               <Users className="w-4 h-4 mr-2" /> Resultados
             </Button>

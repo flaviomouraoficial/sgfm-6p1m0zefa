@@ -18,7 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Input } from '@/components/ui/input'
-import { CopiarLinkButton } from '@/components/CopiarLinkButton'
+
 import { useToast } from '@/hooks/use-toast'
 import { Copy, Plus, Trash2 } from 'lucide-react'
 
@@ -145,7 +145,6 @@ export default function SaasLinks() {
             Crie e gerencie links externos de avaliação para os clientes.
           </p>
         </div>
-        <CopiarLinkButton caminho="/assessment" label="Copiar link público" />
       </div>
 
       <Card>

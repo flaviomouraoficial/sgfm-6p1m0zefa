@@ -29,7 +29,6 @@ import {
 } from '@/components/ui/select'
 import { useAssessmentStore } from '@/stores/assessment'
 import { useMainStore } from '@/stores/main'
-import { CopiarLinkButton } from '@/components/CopiarLinkButton'
 import { useAuth } from '@/hooks/use-auth'
 import { Copy, Plus, FileText, BarChart2, ExternalLink } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
@@ -176,7 +175,6 @@ export default function AssessmentAdmin() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <CopiarLinkButton caminho="/assessment" label="Copiar link público" />
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <DialogTrigger asChild>
               <Button>

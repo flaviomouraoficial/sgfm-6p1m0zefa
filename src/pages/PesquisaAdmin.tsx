@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { CopiarLinkButton } from '@/components/CopiarLinkButton'
 import PainelResultados from '@/components/pesquisa/PainelResultados'
 import ConfiguracoesPesquisa from '@/components/pesquisa/ConfiguracoesPesquisa'
 import FormularioPesquisa from '@/components/pesquisa/FormularioPesquisa'
@@ -55,13 +55,7 @@ export default function PesquisaPage() {
                     Envie este link ao contratante (abre sem login, otimizado para celular).
                   </p>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigator.clipboard?.writeText(LINK_EXEMPLO)}
-                >
-                  Copiar link
-                </Button>
+                <CopiarLinkButton caminho="/pesquisa" label="Copiar link" />
               </div>
               <p className="text-xs break-all rounded bg-muted p-2">{LINK_EXEMPLO}</p>
               <p className="text-xs text-muted-foreground">

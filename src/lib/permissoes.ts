@@ -167,6 +167,7 @@ const EMAILS_DONO = ['flavio@trendconsultoria.com.br']
 
 export function podeFazer(user: any, funcionalidade: string, operacao: Operacao): boolean {
   if (!user) return false
+  if (user.role === 'admin') return true // admin: acesso total, sem configurar nada
   if (EMAILS_DONO.includes(user.email || '')) return true // dono: acesso total
   const perms = user.__permissoes
   if (!perms || !perms.permissoes) return true // sem registro = comportamento atual
@@ -184,6 +185,7 @@ export const podeExcluir = (u: any, f: string) => podeFazer(u, f, 'excluir')
 /** Funis que o usuário pode ver; null = todos (comportamento atual). */
 export function funisAutorizados(user: any): string[] | null {
   if (!user) return null
+  if (user.role === 'admin') return null // admin: todos os funis
   if (EMAILS_DONO.includes(user.email || '')) return null
   const perms = user.__permissoes
   if (!perms) return null

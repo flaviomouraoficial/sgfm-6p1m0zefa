@@ -311,6 +311,7 @@ const menuGroups = [
         href: '/admin/saas/protensora',
         icon: BookOpen,
         roles: ['admin'],
+        func: 'protensora',
       },
     ],
   },
@@ -348,12 +349,14 @@ const menuGroups = [
         href: '/admin/saas/results',
         icon: PieChart,
         roles: ['admin'],
+        func: 'saas_diagnosticos',
       },
       {
         name: 'Gestão de Links',
         href: '/admin/saas/links',
         icon: LinkIcon,
         roles: ['admin'],
+        func: 'saas_diagnosticos',
       },
       {
         name: 'Assinatura/Créditos',
@@ -372,18 +375,21 @@ const menuGroups = [
         href: '/admin/assessments',
         icon: Target,
         roles: ['admin'],
+        func: 'saas_diagnosticos',
       },
       {
         name: 'Assessment DISC',
         href: '/admin/disc',
         icon: Target,
         roles: ['admin'],
+        func: 'saas_diagnosticos',
       },
       {
         name: 'Termômetro da Liderança',
         href: '/admin/saas/termometro',
         icon: Target,
         roles: ['admin'],
+        func: 'saas_diagnosticos',
       },
     ],
   },
@@ -558,8 +564,8 @@ function SidebarContent({
                       <DropdownMenuSeparator className="bg-white/10" />
                       {group.items
                         .filter((item: any) => {
-                          if (item.roles.includes('admin') && checkIsAdmin(user)) return true
                           if (item.func && !podeConsultar(user, item.func)) return false
+                          if (item.roles.includes('admin') && checkIsAdmin(user)) return true
                           if (!item.roles.includes(user?.role || 'mentee')) return false
                           if (item.perm) {
                             const perms = user?.permissions
@@ -628,8 +634,8 @@ function SidebarContent({
                   <CollapsibleContent className="space-y-1 px-3">
                     {group.items
                       .filter((item: any) => {
-                        if (item.roles.includes('admin') && checkIsAdmin(user)) return true
                         if (item.func && !podeConsultar(user, item.func)) return false
+                        if (item.roles.includes('admin') && checkIsAdmin(user)) return true
                         if (!item.roles.includes(user?.role || 'mentee')) return false
                         if (item.perm) {
                           const perms = user?.permissions

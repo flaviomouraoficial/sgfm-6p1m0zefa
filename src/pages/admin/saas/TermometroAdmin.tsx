@@ -41,7 +41,6 @@ import LogoTermometro from '@/components/LogoTermometro'
 import { cn } from '@/lib/utils'
 
 const POR_PAGINA = 20
-const URL_PUBLICA = `${window.location.origin}/termometro`
 
 function faixaBadge(classe: string) {
   if (classe.includes('alerta')) return 'destructive'
@@ -226,7 +225,7 @@ export default function TermometroAdminPage() {
             </p>
           </div>
         </div>
-        <CopiarLinkButton url={URL_PUBLICA} label="Copiar link" />
+        <CopiarLinkButton caminho="/termometro" label="Copiar link" />
       </div>
 
       {/* Relatórios agregados */}

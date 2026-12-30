@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/select'
 import { useAssessmentStore } from '@/stores/assessment'
 import { useMainStore } from '@/stores/main'
+import { CopiarLinkButton } from '@/components/CopiarLinkButton'
 import { useAuth } from '@/hooks/use-auth'
 import { Copy, Plus, FileText, BarChart2, ExternalLink } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
@@ -174,66 +175,68 @@ export default function AssessmentAdmin() {
             Gerencie os links e acompanhe os resultados do assessment.
           </p>
         </div>
-
-        <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="w-4 h-4 mr-2" /> Novo Link
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Criar Link de Assessment</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label>Cliente</Label>
-                <Select
-                  value={formData.cliente_id}
-                  onValueChange={(v) => setFormData({ ...formData, cliente_id: v })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {clients.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Limite de Respostas</Label>
-                  <Input
-                    type="number"
-                    min={1}
-                    value={formData.quantidade_permitida}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        quantidade_permitida: parseInt(e.target.value) || 1,
-                      })
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Expira em (Opcional)</Label>
-                  <Input
-                    type="date"
-                    value={formData.data_expiracao}
-                    onChange={(e) => setFormData({ ...formData, data_expiracao: e.target.value })}
-                  />
-                </div>
-              </div>
-              <Button className="w-full mt-4" onClick={handleCreateLink}>
-                Gerar Link Único
+        <div className="flex items-center gap-2">
+          <CopiarLinkButton caminho="/assessment" label="Copiar link público" />
+          <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="w-4 h-4 mr-2" /> Novo Link
               </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Criar Link de Assessment</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label>Cliente</Label>
+                  <Select
+                    value={formData.cliente_id}
+                    onValueChange={(v) => setFormData({ ...formData, cliente_id: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {clients.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Limite de Respostas</Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      value={formData.quantidade_permitida}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          quantidade_permitida: parseInt(e.target.value) || 1,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Expira em (Opcional)</Label>
+                    <Input
+                      type="date"
+                      value={formData.data_expiracao}
+                      onChange={(e) => setFormData({ ...formData, data_expiracao: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <Button className="w-full mt-4" onClick={handleCreateLink}>
+                  Gerar Link Único
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <Tabs defaultValue="links" className="w-full">

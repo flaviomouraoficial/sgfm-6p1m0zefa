@@ -70,6 +70,8 @@ const RelatoriosEstoquePage = lazy(() =>
   import('@/pages/estoque/RelatoriosEstoque').then((m) => ({ default: m.RelatoriosEstoquePage })),
 )
 
+const TermometroPublico = lazy(() => import('@/pages/TermometroPublico'))
+const TermometroAdmin = lazy(() => import('@/pages/admin/saas/TermometroAdmin'))
 const SaasDashboard = lazy(() => import('@/pages/admin/saas/SaasDashboard'))
 const SaasSettings = lazy(() => import('@/pages/admin/saas/SaasSettings'))
 const SaasResults = lazy(() => import('@/pages/admin/saas/SaasResults'))
@@ -604,6 +606,7 @@ export default function App() {
               <Route path="/disc/:token" element={<PublicDisc />} />
               <Route path="/pesquisa" element={<PesquisaSatisfacaoPage />} />
               <Route path="/captacao" element={<CaptacaoPublica />} />
+              <Route path="/termometro" element={<TermometroPublico />} />
               <Route path="/privacidade" element={<Privacidade />} />
 
               <Route path="/portal/login" element={<Navigate to="/login" replace />} />
@@ -910,6 +913,14 @@ export default function App() {
                   element={
                     <RotaProtegida funcionalidade="saas_diagnosticos">
                       <SaasLinks />
+                    </RotaProtegida>
+                  }
+                />
+                <Route
+                  path="saas/termometro"
+                  element={
+                    <RotaProtegida funcionalidade="saas_diagnosticos">
+                      <TermometroAdmin />
                     </RotaProtegida>
                   }
                 />

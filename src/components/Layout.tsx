@@ -379,6 +379,12 @@ const menuGroups = [
         icon: Target,
         roles: ['admin'],
       },
+      {
+        name: 'Termômetro da Liderança',
+        href: '/admin/saas/termometro',
+        icon: Target,
+        roles: ['admin'],
+      },
     ],
   },
   {

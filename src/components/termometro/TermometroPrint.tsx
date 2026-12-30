@@ -322,6 +322,9 @@ export function TermometroPrint({
         <div className="border-t pt-2 mt-5 text-[9px] text-gray-600">
           Termômetro da Liderança • por Flávio • Convite: (43) 99629-1060 • https://docs.adapta.org
         </div>
+        <p className="text-[9px] text-gray-600 mt-1">
+          Falar sobre o meu diagnóstico no WhatsApp: https://wa.me/5543996291060
+        </p>
       </div>
     </div>
   )

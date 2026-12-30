@@ -8,6 +8,7 @@ import {
   TL_NAVY,
   TL_ORANGE,
   TL_NAVY_SUAVE,
+  WHATSAPP_LINK,
   segmentParagraph,
   contextComments,
   prepScore,
@@ -28,6 +29,9 @@ export interface TermometroPdfDados {
   abertas: { desafio: string; decisao: string; noventa: string }
   ctx: Record<string, string>
   logoDataUrl?: string
+  /** Link do botão de contrato (padrão: WhatsApp da tela de resultado). */
+  linkContrato?: string
+  textoContrato?: string
 }
 
 const NAVY: [number, number, number] = [22, 38, 92]
@@ -327,6 +331,22 @@ export function gerarPdfTermometro(dados: TermometroPdfDados): jsPDF {
     if (!gp.length) paragrafo('Nenhum gap com nota 1 ou 2 neste bloco.')
     else gp.forEach((x) => paragrafo('• ' + x.t + ' (nota ' + x.v + ')'))
   }
+
+  // ---------- Botão de contrato (clicável) ----------
+  // Mesmo destino do botão da tela de resultado (WhatsApp), aberto em nova aba.
+  const linkContrato = dados.linkContrato || WHATSAPP_LINK
+  const textoContrato = dados.textoContrato || 'Falar sobre o meu diagnóstico no WhatsApp'
+  quebrarSePreciso(14)
+  const ALTURA_BTN = 10
+  const LARGURA_BTN = 90
+  doc.setFillColor(...LARANJA)
+  doc.roundedRect(MARGEM, y, LARGURA_BTN, ALTURA_BTN, 2, 2, 'F')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(9.5)
+  doc.setTextColor(255, 255, 255)
+  doc.text(textoContrato, MARGEM + LARGURA_BTN / 2, y + ALTURA_BTN / 2 + 1.2, { align: 'center' })
+  doc.link(MARGEM, y, LARGURA_BTN, ALTURA_BTN, { url: linkContrato })
+  y += ALTURA_BTN + 6
 
   // ---------- Respostas abertas ----------
   const abertas = dados.abertas

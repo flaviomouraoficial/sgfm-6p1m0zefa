@@ -318,6 +318,8 @@ export function ehPreparando(ctx: Record<string, string>): boolean {
 
 export interface ItemAvaliado {
   bloco: string
+  /** Alias histórico de `bloco` — mantido por compatibilidade. */
+  block: string
   text: string
   score: number
   action?: string | null
@@ -353,7 +355,8 @@ export function computeScores(answers: Record<string, number>): Scores {
   BLOCKS.forEach((b, bi) =>
     b.statements.forEach((s, si) => {
       const v = answers[chaveResposta(bi, si)]
-      if (v !== undefined) items.push({ block: b.short, text: s, score: v, action: b.actions[si] })
+      if (v !== undefined)
+        items.push({ bloco: b.short, block: b.short, text: s, score: v, action: b.actions[si] })
     }),
   )
   return { blockScores, overall, band, items }

@@ -113,6 +113,79 @@ const SECOES: SecaoDiagnostico[] = [
       'Resultado salvo e disponível no painel do cliente, para acompanhar a evolução entre avaliações.',
     ],
   },
+  {
+    nome: 'Prisma',
+    subtitulo: 'Radiografia do executivo: execução, relacionamento, comportamento e potencial',
+    oQueE: [
+      'Uma avaliação focada no executivo: o próprio líder responde a uma série de práticas do seu dia a dia e indica, em escala de 0 a 10 — do "nada a ver" ao "totalmente" — o quanto cada uma descreve a sua atuação real. São questões objetivas, apresentadas uma a uma com barra de progresso, e o respondente pode voltar e revisar sem perder o que já respondeu.',
+    ],
+    oQueAvalia:
+      'Quatro dimensões do desempenho do executivo, medidas por um conjunto de práticas concretas de cada área:',
+    itensAvaliados: [
+      'Execução — como a pessoa entrega: ritmo, cumprimento do que planeja e capacidade de tirar coisas do papel.',
+      'Relacionamento — como a pessoa se conecta: comunicação, influência e qualidade das relações com o time e com pares.',
+      'Comportamento — como a pessoa se conduz: postura, disciplina e consistência entre o que fala e o que faz.',
+      'Potencial — como a pessoa evolui: abertura para crescer, assumir desafios maiores e se preparar para o próximo passo.',
+    ],
+    oQueVoceRecebe: [
+      'Nota de cada uma das quatro dimensões (de 0 a 10) e nota geral do executivo.',
+      'Classificação em faixas: Crise, Risco, Atenção, Potencial ou Excelência.',
+      'Radar com o desempenho nas quatro dimensões, para ver de imediato onde o executivo está forte e onde precisa estruturar.',
+      'Leitura qualitativa por dimensão: o que já é ponto de maturidade, onde cabe padronização de práticas e onde há risco exigindo ação imediata.',
+      'Resultado salvo no painel do cliente, permitindo comparar avaliações feitas em momentos diferentes e acompanhar a evolução.',
+      'Relatório em PDF pronto para apresentar e para embasar conversas de desenvolvimento.',
+    ],
+  },
+  {
+    nome: 'Diagnóstico de Gestão',
+    subtitulo: 'Raio-X da maturidade da gestão em quatro áreas essenciais',
+    oQueE: [
+      'Uma avaliação estruturada de como está a gestão da empresa como um todo. O respondente percorre uma checklist de práticas de gestão e indica, para cada uma, em que nível ela está implementada na empresa, numa escala de quatro níveis: inexistente/crítico, inicial/básico, parcial/bom e otimizado/excelente. É o retrato honesto do "chão" da gestão — sem depender da impressão de uma pessoa só.',
+    ],
+    oQueAvalia:
+      'Quatro áreas fundamentais do negócio, cada uma medida por um conjunto de práticas específicas:',
+    itensAvaliados: [
+      'Governança — decisões, papéis, regras do jogo e controle do dono sobre o negócio.',
+      'Equipe — como as pessoas são escolhidas, orientadas, acompanhadas e desenvolvidas.',
+      'Processos — se o trabalho rotineiro tem método, padrão e funciona sem depender de heróis.',
+      'Resultados — metas, indicadores, acompanhamento de números e rentabilidade.',
+    ],
+    oQueVoceRecebe: [
+      'Nota de cada área (de 0 a 10) e nota geral da maturidade de gestão da empresa.',
+      'Classificação em faixas: Crise, Risco, Atenção, Potencial ou Excelência.',
+      'Radar com as quatro áreas, mostrando de imediato onde a gestão está sólida e onde está exposta.',
+      'Análise qualitativa por área: o que já está otimizado e controlado, onde faltam padrões e onde a empresa corre risco real.',
+      'Resultado salvo no painel do cliente, para refazer o diagnóstico depois e medir o avanço da gestão.',
+      'Relatório em PDF pronto para levar à diretoria e orientar o plano de ação.',
+    ],
+  },
+  {
+    nome: 'Strategic 360°',
+    subtitulo: 'Avaliação 360 graus da liderança, com a visão de todos os níveis',
+    oQueE: [
+      'Uma avaliação em que o líder não responde só sobre si mesmo: cada pessoa convidada a participar indica primeiro o seu nível de atuação em relação ao avaliado — estratégico (diretoria), tático (gerência e coordenação) ou operacional (analistas e assistentes) — e só então responde. Assim, a mesma liderança é avaliada por quem está acima, ao lado e abaixo dela, revelando se a imagem que o líder tem de si coincide com o que o time vivencia.',
+    ],
+    oQueAvalia:
+      'Oito dimensões da liderança em ação, avaliadas em escala de 0 ("nada a ver") a 10 ("totalmente") por todos os níveis da organização:',
+    itensAvaliados: [
+      'Clareza — se todos entendem o rumo, as prioridades e o papel de cada um.',
+      'Pessoas — como o líder seleciona, desenvolve e valoriza o time.',
+      'Processos — se existe método no trabalho e as coisas fluem sem improviso.',
+      'Indicadores — se números e metas são acompanhados de perto e fazem sentido para o time.',
+      'Execução — se o combinado vira entregue: prazos, responsabilidade e resultado.',
+      'Clima — o ambiente e a motivação que a liderança gera no dia a dia.',
+      'Remuneração — como reconhecimento e remuneração são vistos e trabalhados.',
+      'Feedback — se as pessoas recebem retorno claro, frequente e útil sobre o seu trabalho.',
+    ],
+    oQueVoceRecebe: [
+      'Nota de cada dimensão (de 0 a 10) e nota geral do avaliado, com classificação em faixas: Crise, Risco, Atenção, Potencial ou Excelência.',
+      'A visão marcada de cada respondente registrada no relatório, permitindo comparar como os diferentes níveis enxergam o mesmo líder.',
+      'Radar com as oito dimensões, para identificar de imediato os pontos fortes e as lacunas de comportamento ou alinhamento.',
+      'Leitura qualitativa por dimensão: comportamentos sólidos e alinhados, pontos que pedem desenvolvimento de competências específicas ou lacunas que exigem um plano de desenvolvimento individual.',
+      'Comparação entre avaliações realizadas em momentos diferentes, para medir o efeito do desenvolvimento.',
+      'Espaço para as considerações do consultor no relatório, que fica disponível no painel do cliente e em PDF.',
+    ],
+  },
 ]
 
 export function gerarPdfDiagnosticos(logoDataUrl?: string): jsPDF {

@@ -22,6 +22,36 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Eye, FileText, PieChart, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import pb from '@/lib/pocketbase/client'
+import { baixarPdfDiagnosticos } from '@/lib/diagnosticos-pdf'
+import { Download, Loader2 } from 'lucide-react'
+
+function BotaoBaixarApresentacao() {
+  const [gerando, setGerando] = useState(false)
+
+  async function handleBaixar() {
+    setGerando(true)
+    try {
+      await baixarPdfDiagnosticos()
+    } finally {
+      setGerando(false)
+    }
+  }
+
+  return (
+    <Button
+      onClick={handleBaixar}
+      disabled={gerando}
+      className="bg-[#16265C] hover:bg-[#16265C]/90 text-white"
+    >
+      {gerando ? (
+        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+      ) : (
+        <Download className="w-4 h-4 mr-2" />
+      )}
+      {gerando ? 'Gerando PDF...' : 'Baixar apresentação dos diagnósticos (PDF)'}
+    </Button>
+  )
+}
 
 function getStatusBadge(status: string) {
   const s = status?.toLowerCase() || ''
@@ -194,6 +224,7 @@ export default function SaasResults() {
             Acompanhe os resultados e o consumo de créditos dos diagnósticos realizados.
           </p>
         </div>
+        <BotaoBaixarApresentacao />
       </div>
 
       <Card className="border-slate-200 shadow-sm">

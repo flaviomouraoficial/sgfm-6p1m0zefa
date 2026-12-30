@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { CopiarLinkButton } from '@/components/CopiarLinkButton'
+import { VerPdfRespostaDialog } from '@/components/termometro/VerPdfRespostaDialog'
 import { useToast } from '@/hooks/use-toast'
 import { termometroService, type TermometroRegistro } from '@/services/termometro'
 import {
@@ -81,6 +82,7 @@ export default function TermometroAdminPage() {
   const [salvando, setSalvando] = useState(false)
   const [paraExcluir, setParaExcluir] = useState<TermometroRegistro | null>(null)
   const [excluindo, setExcluindo] = useState(false)
+  const [paraVerPdf, setParaVerPdf] = useState<TermometroRegistro | null>(null)
 
   const carregar = useCallback(async () => {
     setCarregando(true)
@@ -386,6 +388,14 @@ export default function TermometroAdminPage() {
                       </td>
                       <td className="py-2.5">
                         <div className="flex justify-end gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => setParaVerPdf(r)}
+                            title="Visualizar o PDF deste diagnóstico"
+                          >
+                            Ver PDF
+                          </Button>
                           <Button size="sm" variant="outline" onClick={() => abrirEdicao(r)}>
                             Editar
                           </Button>
@@ -581,6 +591,9 @@ export default function TermometroAdminPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Visualização do PDF da resposta */}
+      <VerPdfRespostaDialog registro={paraVerPdf} onClose={() => setParaVerPdf(null)} />
 
       <p className="text-xs text-muted-foreground">
         Respostas com Bloco 6 (preparação) guardam a nota separada em{' '}

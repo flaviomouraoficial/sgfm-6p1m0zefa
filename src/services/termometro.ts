@@ -1,5 +1,5 @@
 // Serviço do Termômetro da Liderança (admin) — coleção v1_termometro_respostas
-import { pb } from '@/lib/pocketbase/client'
+import pb from '@/lib/pocketbase/client'
 
 export interface TermometroRegistro {
   id: string

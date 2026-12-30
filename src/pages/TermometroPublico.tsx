@@ -25,7 +25,7 @@ import {
   segmentParagraph,
 } from '@/lib/termometro-data'
 import type { Scores } from '@/lib/termometro-data'
-import { pb } from '@/lib/pocketbase/client'
+import pb from '@/lib/pocketbase/client'
 
 const STORE_KEY = 'termometro-lideranca-v1'
 

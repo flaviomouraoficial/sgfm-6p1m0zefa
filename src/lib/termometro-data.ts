@@ -3,6 +3,15 @@
 
 export const TOTAL_STEPS = 5
 
+// ---- Paleta oficial da logo (tokens visuais do módulo Termômetro) ----
+// Azul-marinho: cor primária (botões, títulos, elementos ativos).
+// Laranja: cor de destaque (termômetro, barras, CTAs de WhatsApp, ênfase).
+export const TL_NAVY = '#16265C'
+export const TL_ORANGE = '#E85A2A'
+export const TL_NAVY_SUAVE = 'rgba(22, 38, 92, 0.08)'
+export const TL_NAVY_BORDA = '#16265C'
+export const TL_CINZA_FUNDO = '#e5e7eb'
+
 export interface CtxQuestao {
   id: string
   q: string

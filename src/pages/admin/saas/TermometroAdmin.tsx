@@ -28,7 +28,16 @@ import { Badge } from '@/components/ui/badge'
 import { CopiarLinkButton } from '@/components/CopiarLinkButton'
 import { useToast } from '@/hooks/use-toast'
 import { termometroService, type TermometroRegistro } from '@/services/termometro'
-import { BLOCKS, BAND_INFO, computeScores, maskPhone, chaveResposta } from '@/lib/termometro-data'
+import {
+  BLOCKS,
+  BAND_INFO,
+  computeScores,
+  maskPhone,
+  chaveResposta,
+  TL_NAVY,
+  TL_ORANGE,
+} from '@/lib/termometro-data'
+import LogoTermometro from '@/components/LogoTermometro'
 import { cn } from '@/lib/utils'
 
 const POR_PAGINA = 20
@@ -208,11 +217,14 @@ export default function TermometroAdminPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Termômetro da Liderança</h1>
-          <p className="text-sm text-muted-foreground">
-            Respostas do diagnóstico público <span className="font-mono">/termometro</span>.
-          </p>
+        <div className="flex items-center gap-4">
+          <LogoTermometro size={44} />
+          <div>
+            <h1 className="sr-only">Termômetro da Liderança</h1>
+            <p className="text-sm text-muted-foreground">
+              Respostas do diagnóstico público <span className="font-mono">/termometro</span>.
+            </p>
+          </div>
         </div>
         <CopiarLinkButton url={URL_PUBLICA} label="Copiar link" />
       </div>
@@ -237,7 +249,7 @@ export default function TermometroAdminPage() {
                 </div>
                 <div className="rounded-lg border p-4">
                   <div className="text-xs text-muted-foreground">Média geral</div>
-                  <div className="text-2xl font-bold" style={{ color: '#1e3a5f' }}>
+                  <div className="text-2xl font-bold" style={{ color: TL_NAVY }}>
                     {agreg.mediaGeral}
                   </div>
                   <div className="text-xs text-muted-foreground">de 0 a 100</div>
@@ -268,7 +280,7 @@ export default function TermometroAdminPage() {
                       <div className="h-2.5 flex-1 rounded-full bg-muted overflow-hidden">
                         <div
                           className="h-full rounded-full"
-                          style={{ width: (f.count / agreg.n) * 100 + '%', background: '#1e3a5f' }}
+                          style={{ width: (f.count / agreg.n) * 100 + '%', background: TL_NAVY }}
                         />
                       </div>
                       <span className="text-xs font-semibold w-16 text-right tabular-nums">
@@ -288,7 +300,7 @@ export default function TermometroAdminPage() {
                       <div className="h-2.5 flex-1 rounded-full bg-muted overflow-hidden">
                         <div
                           className="h-full rounded-full"
-                          style={{ width: b.pct + '%', background: '#1e3a5f' }}
+                          style={{ width: b.pct + '%', background: TL_ORANGE }}
                         />
                       </div>
                       <span className="text-xs font-semibold w-10 text-right tabular-nums">
@@ -516,7 +528,7 @@ export default function TermometroAdminPage() {
                 <div className="rounded-md border bg-muted/40 px-4 py-3 text-sm">
                   {respondidas === total ? (
                     <>
-                      Nova pontuação: <strong style={{ color: '#1e3a5f' }}>{s.overall}</strong> —{' '}
+                      Nova pontuação: <strong style={{ color: TL_NAVY }}>{s.overall}</strong> —{' '}
                       {s.band.name}
                     </>
                   ) : (
@@ -536,7 +548,7 @@ export default function TermometroAdminPage() {
             <Button
               onClick={salvarEdicao}
               disabled={salvando}
-              style={{ background: '#1e3a5f' }}
+              style={{ background: TL_NAVY }}
               className="text-white hover:opacity-90"
             >
               {salvando ? 'Salvando…' : 'Salvar e recalcular'}

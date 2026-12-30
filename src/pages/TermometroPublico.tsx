@@ -25,6 +25,8 @@ import {
   segmentParagraph,
 } from '@/lib/termometro-data'
 import type { Scores } from '@/lib/termometro-data'
+import { TL_NAVY, TL_ORANGE, TL_NAVY_SUAVE, TL_CINZA_FUNDO } from '@/lib/termometro-data'
+import LogoTermometro from '@/components/LogoTermometro'
 import pb from '@/lib/pocketbase/client'
 
 const STORE_KEY = 'termometro-lideranca-v1'
@@ -329,24 +331,10 @@ export default function TermometroPage() {
       {/* Cabeçalho */}
       <header className="border-b bg-card">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-[10px] flex items-center justify-center font-extrabold text-white shrink-0"
-              style={{ background: '#1e3a5f' }}
-              aria-hidden="true"
-            >
-              TL
-            </div>
-            <div>
-              <div className="font-bold leading-tight">Termômetro da Liderança</div>
-              <div className="text-xs text-muted-foreground">
-                Diagnóstico gratuito de maturidade
-              </div>
-            </div>
-          </div>
+          <LogoTermometro size={34} />
           <span
-            className="text-xs font-semibold px-2.5 py-1 rounded-full"
-            style={{ background: 'rgba(30,58,95,.08)', color: '#1e3a5f' }}
+            className="text-xs font-semibold px-2.5 py-1 rounded-full ml-auto"
+            style={{ background: TL_NAVY_SUAVE, color: TL_NAVY }}
           >
             Etapa {visualStep} de 5
           </span>
@@ -366,7 +354,7 @@ export default function TermometroPage() {
           >
             <div
               className="h-full transition-all duration-300"
-              style={{ width: pctProgresso + '%', background: '#1e3a5f' }}
+              style={{ width: pctProgresso + '%', background: TL_ORANGE }}
             />
           </div>
           <div className="text-xs text-muted-foreground mt-1.5">{LABELS_ETAPA[visualStep]}</div>
@@ -376,15 +364,16 @@ export default function TermometroPage() {
         {estado.step === 0 && (
           <Card>
             <CardContent className="pt-6 space-y-4">
+              <div className="flex justify-center pt-2 pb-1">
+                <LogoTermometro size={88} />
+              </div>
               <span
                 className="text-xs font-semibold px-2.5 py-1 rounded-full w-fit"
-                style={{ background: 'rgba(30,58,95,.08)', color: '#1e3a5f' }}
+                style={{ background: TL_NAVY_SUAVE, color: TL_NAVY }}
               >
                 Diagnóstico gratuito • 8 a 12 minutos
               </span>
-              <h1 className="text-3xl font-extrabold leading-tight tracking-tight">
-                Termômetro da Liderança
-              </h1>
+              <h1 className="sr-only">Termômetro da Liderança</h1>
               <p className="text-muted-foreground">
                 Um diagnóstico gratuito e direto sobre a prática real da sua liderança. Ele mede 5
                 dimensões: Pessoas, Autoconhecimento, Processos, Recursos e Resultados.
@@ -405,7 +394,7 @@ export default function TermometroPage() {
               <div className="flex justify-end">
                 <Button
                   onClick={() => showStep(1)}
-                  style={{ background: '#1e3a5f' }}
+                  style={{ background: TL_ORANGE }}
                   className="text-white hover:opacity-90"
                 >
                   Começar o diagnóstico
@@ -465,7 +454,7 @@ export default function TermometroPage() {
                 />
                 <div className="text-xs text-muted-foreground">Com DDD. Use 10 ou 11 dígitos.</div>
               </div>
-              <label className="flex items-start gap-3 rounded-lg border p-3.5 cursor-pointer hover:border-[#1e3a5f] transition-colors">
+              <label className="flex items-start gap-3 rounded-lg border p-3.5 cursor-pointer hover:border-[#16265C] transition-colors">
                 <Checkbox
                   id="fConsent"
                   className="mt-0.5"
@@ -480,7 +469,7 @@ export default function TermometroPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline"
-                    style={{ color: '#1e3a5f' }}
+                    style={{ color: TL_NAVY }}
                   >
                     Ver política de privacidade
                   </a>
@@ -491,7 +480,7 @@ export default function TermometroPage() {
                   Voltar
                 </Button>
                 <Button
-                  style={{ background: '#1e3a5f' }}
+                  style={{ background: TL_NAVY }}
                   className="text-white hover:opacity-90"
                   onClick={() => {
                     if (validarIdentificacao()) showStep(2)
@@ -538,11 +527,11 @@ export default function TermometroPage() {
                             className={cn(
                               'min-w-[44px] h-10 rounded-md border font-bold text-sm transition-colors',
                               estado.prep[String(i)] === v
-                                ? 'text-white border-[#1e3a5f]'
-                                : 'bg-card hover:border-[#1e3a5f]',
+                                ? 'text-white border-[#16265C]'
+                                : 'bg-card hover:border-[#16265C]',
                             )}
                             style={
-                              estado.prep[String(i)] === v ? { background: '#1e3a5f' } : undefined
+                              estado.prep[String(i)] === v ? { background: TL_NAVY } : undefined
                             }
                           >
                             {v}
@@ -558,7 +547,7 @@ export default function TermometroPage() {
                     CTX_QUESTIONS[ctxCursor].opts!.map((opt) => (
                       <label
                         key={opt}
-                        className="flex items-center gap-3 rounded-lg border p-3.5 cursor-pointer transition-colors hover:border-[#1e3a5f] has-[:checked]:border-[#1e3a5f] has-[:checked]:bg-[#1e3a5f]/5"
+                        className="flex items-center gap-3 rounded-lg border p-3.5 cursor-pointer transition-colors hover:border-[#16265C] has-[:checked]:border-[#16265C] has-[:checked]:bg-[#16265C]/5"
                       >
                         <input
                           type="radio"
@@ -567,7 +556,7 @@ export default function TermometroPage() {
                           onChange={() =>
                             patch({ ctx: { ...estado.ctx, [CTX_QUESTIONS[ctxCursor].id]: opt } })
                           }
-                          className="w-4 h-4 accent-[#1e3a5f]"
+                          className="w-4 h-4 accent-[#16265C]"
                         />
                         <span className="text-sm">{opt}</span>
                       </label>
@@ -596,7 +585,7 @@ export default function TermometroPage() {
                   Voltar
                 </Button>
                 <Button
-                  style={{ background: '#1e3a5f' }}
+                  style={{ background: TL_NAVY }}
                   className="text-white hover:opacity-90"
                   onClick={ctxNext}
                 >
@@ -623,7 +612,7 @@ export default function TermometroPage() {
               </div>
               <span
                 className="text-xs font-semibold px-2.5 py-1 rounded-full"
-                style={{ background: 'rgba(30,58,95,.08)', color: '#1e3a5f' }}
+                style={{ background: TL_NAVY_SUAVE, color: TL_NAVY }}
               >
                 {
                   BLOCKS[estado.blockIndex].statements.filter(
@@ -668,10 +657,10 @@ export default function TermometroPage() {
                         className={cn(
                           'min-h-[52px] rounded-lg border font-bold text-base transition-colors',
                           atual === v
-                            ? 'text-white border-[#1e3a5f]'
-                            : 'bg-card hover:border-[#1e3a5f]',
+                            ? 'text-white border-[#16265C]'
+                            : 'bg-card hover:border-[#16265C]',
                         )}
-                        style={atual === v ? { background: '#1e3a5f' } : undefined}
+                        style={atual === v ? { background: TL_NAVY } : undefined}
                       >
                         {v}
                       </button>
@@ -688,7 +677,7 @@ export default function TermometroPage() {
                   Voltar
                 </Button>
                 <Button
-                  style={{ background: '#1e3a5f' }}
+                  style={{ background: TL_NAVY }}
                   className="text-white hover:opacity-90"
                   onClick={nextStatement}
                 >
@@ -768,7 +757,7 @@ export default function TermometroPage() {
                   Voltar
                 </Button>
                 <Button
-                  style={{ background: '#1e3a5f' }}
+                  style={{ background: TL_NAVY }}
                   className="text-white hover:opacity-90"
                   onClick={submeter}
                   disabled={enviando}
@@ -787,7 +776,7 @@ export default function TermometroPage() {
               <CardContent className="pt-6 space-y-4">
                 <span
                   className="text-xs font-semibold px-2.5 py-1 rounded-full w-fit"
-                  style={{ background: 'rgba(30,58,95,.08)', color: '#1e3a5f' }}
+                  style={{ background: TL_NAVY_SUAVE, color: TL_NAVY }}
                 >
                   Seu resultado
                 </span>
@@ -799,19 +788,19 @@ export default function TermometroPage() {
                 <div
                   className="rounded-xl border p-6 text-center"
                   style={{
-                    background: 'linear-gradient(135deg, rgba(30,58,95,.08), rgba(30,58,95,.02))',
+                    background: `linear-gradient(135deg, ${TL_NAVY_SUAVE}, rgba(22, 38, 92, 0.02))`,
                   }}
                 >
                   <div className="text-xs font-bold tracking-wide text-muted-foreground">
                     PONTUAÇÃO GERAL
                   </div>
-                  <div className="text-5xl font-extrabold mt-1" style={{ color: '#1e3a5f' }}>
+                  <div className="text-5xl font-extrabold mt-1" style={{ color: TL_NAVY }}>
                     {scores.overall}
                   </div>
                   <div className="text-xs text-muted-foreground mt-1.5">
                     de 0 a 100, calculada pela média das 5 dimensões
                   </div>
-                  {/* Termômetro SVG */}
+                  {/* Termômetro SVG (paleta da logo: laranja sobre azul-marinho) */}
                   <div className="flex justify-center mt-4" aria-hidden="true">
                     <svg
                       width="120"
@@ -820,45 +809,38 @@ export default function TermometroPage() {
                       role="img"
                       aria-label="Termômetro com pontuação"
                     >
-                      <defs>
-                        <linearGradient id="gradT" x1="0" y1="1" x2="0" y2="0">
-                          <stop offset="0%" stopColor="#dc2626" />
-                          <stop offset="50%" stopColor="#eab308" />
-                          <stop offset="100%" stopColor="#16a34a" />
-                        </linearGradient>
-                      </defs>
                       <rect
                         x="46"
                         y="10"
                         width="28"
                         height="160"
                         rx="14"
-                        fill="#e5e7eb"
-                        stroke="#9ca3af"
+                        fill={TL_CINZA_FUNDO}
+                        stroke={TL_NAVY}
                       />
-                      <circle cx="60" cy="190" r="26" fill="#dc2626" stroke="#9ca3af" />
+                      <circle cx="60" cy="190" r="26" fill={TL_ORANGE} stroke={TL_NAVY} />
                       <rect
                         x="52"
                         y={String(190 - (scores.overall / 100) * 160)}
                         width="16"
                         height={String(190 - (190 - (scores.overall / 100) * 160))}
                         rx="8"
-                        fill="url(#gradT)"
+                        fill={TL_ORANGE}
                       />
                       <line
                         x1="30"
                         y1={String(30 + (1 - scores.overall / 100) * 160)}
                         x2="90"
                         y2={String(30 + (1 - scores.overall / 100) * 160)}
-                        stroke="#111827"
+                        stroke={TL_NAVY}
                         strokeWidth="2"
                       />
-                      <text x="60" y="222" textAnchor="middle" fontSize="12" fill="#374151">
+                      <text x="60" y="222" textAnchor="middle" fontSize="12" fill={TL_NAVY}>
                         0 a 100
                       </text>
                     </svg>
                   </div>
-                  <div className="text-lg font-bold" style={{ color: '#1e3a5f' }}>
+                  <div className="text-lg font-bold" style={{ color: TL_NAVY }}>
                     {scores.band.name}
                   </div>
                   <p className="text-sm mt-1.5">{scores.band.text}</p>
@@ -881,7 +863,7 @@ export default function TermometroPage() {
                     <div className="h-2.5 rounded-full bg-muted overflow-hidden">
                       <div
                         className="h-full rounded-full"
-                        style={{ width: b.pct + '%', background: '#1e3a5f' }}
+                        style={{ width: b.pct + '%', background: TL_ORANGE }}
                       />
                     </div>
                     <div className="text-xs text-muted-foreground mt-1">
@@ -989,7 +971,7 @@ export default function TermometroPage() {
                         <div className="h-2.5 rounded-full bg-muted overflow-hidden">
                           <div
                             className="h-full rounded-full"
-                            style={{ width: ps + '%', background: '#1e3a5f' }}
+                            style={{ width: ps + '%', background: TL_ORANGE }}
                           />
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">
@@ -1084,7 +1066,7 @@ export default function TermometroPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex h-9 items-center rounded-md px-4 text-sm font-medium text-white hover:opacity-90"
-                    style={{ background: '#1e3a5f' }}
+                    style={{ background: TL_ORANGE }}
                   >
                     Falar sobre o meu diagnóstico no WhatsApp
                   </a>

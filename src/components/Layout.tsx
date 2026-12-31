@@ -392,6 +392,13 @@ const menuGroups = [
         func: 'saas_diagnosticos',
       },
       {
+        name: 'Pesquisa de Prontidão',
+        href: '/admin/saas/prontidao',
+        icon: Target,
+        roles: ['admin'],
+        func: 'saas_diagnosticos',
+      },
+      {
         name: 'Programa de Parceiros',
         href: '/admin/sfm',
         icon: Target,

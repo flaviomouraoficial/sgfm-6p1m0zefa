@@ -23,13 +23,14 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/hooks/use-toast'
-import { SfmFichaOferta } from '@/components/sfm/SfmFicha'
+import { SfmFichaEdicao, SfmFichaLeitura } from '@/components/sfm/SfmFicha'
 import {
   SFM_NIVEL,
-  SFM_TIPOS,
+  SFM_POSICAO_ESCADA,
+  SFM_TIPOS_OFERTA,
+  sfmFichaPadrao,
   sfmFmtBRL,
   type SfmEstado,
-  type SfmFichaOferta as SfmFichaOfertaTipo,
   type SfmOferta,
   type SfmRegras,
 } from '@/lib/sfm'
@@ -42,6 +43,7 @@ export function SfmOfertasAdmin({
   onSave: (estado: SfmEstado, msg: string) => Promise<void>
 }) {
   const [editando, setEditando] = useState<SfmOferta | null>(null)
+  const [fichaLida, setFichaLida] = useState<SfmOferta | null>(null)
 
   function novaOferta(): SfmOferta {
     return {
@@ -50,25 +52,9 @@ export function SfmOfertasAdmin({
       tipo: 'Curso online',
       precoCents: 0,
       aceita: true,
-      niveis: [...SFM_NIVEL],
+      niveisAutorizados: [...SFM_NIVEL],
       carenciaDias: 30,
-      ficha: {
-        paginaVendas: '',
-        promessa: '',
-        paraQuem: '',
-        paraQuemNao: '',
-        incluido: [],
-        naoIncluido: [],
-        formato: '',
-        preRequisitos: '',
-        descontoVista: '',
-        garantiaDias: 7,
-        reembolso: '',
-        posicaoEscada: 'principal',
-        falaOficial: '',
-        pontosAtencao: '',
-      },
-      obs: '',
+      ficha: sfmFichaPadrao(),
     }
   }
 
@@ -116,12 +102,17 @@ export function SfmOfertasAdmin({
                 </CardTitle>
                 <p className="text-xs text-muted-foreground">
                   {o.tipo} · {sfmFmtBRL(o.precoCents)} · carência {o.carenciaDias} dias ·{' '}
-                  {o.aceita ? 'aceita parceria para ' + o.niveis.join(', ') : 'não aceita parceria'}
+                  {o.aceita
+                    ? 'aceita parceria para ' + o.niveisAutorizados.join(', ')
+                    : 'não aceita parceria'}
                 </p>
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
                 {o.ficha?.promessa && <p className="text-muted-foreground">{o.ficha.promessa}</p>}
                 <div className="flex flex-wrap gap-2 pt-1">
+                  <Button variant="outline" size="sm" onClick={() => setFichaLida(o)}>
+                    Ver ficha
+                  </Button>
                   <Button
                     variant="outline"
                     size="sm"
@@ -207,7 +198,7 @@ export function SfmOfertasAdmin({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {SFM_TIPOS.map((t) => (
+                      {SFM_TIPOS_OFERTA.map((t) => (
                         <SelectItem key={t} value={t}>
                           {t}
                         </SelectItem>
@@ -236,11 +227,11 @@ export function SfmOfertasAdmin({
                   <Input
                     id="sfm-of-url"
                     type="url"
-                    value={editando.ficha.paginaVendas}
+                    value={editando.ficha.paginaUrl}
                     onChange={(e) =>
                       setEditando({
                         ...editando,
-                        ficha: { ...editando.ficha, paginaVendas: e.target.value },
+                        ficha: { ...editando.ficha, paginaUrl: e.target.value },
                       })
                     }
                   />
@@ -286,13 +277,13 @@ export function SfmOfertasAdmin({
                         <label key={n} className="flex items-center gap-1 text-sm">
                           <input
                             type="checkbox"
-                            checked={editando.niveis.includes(n)}
+                            checked={editando.niveisAutorizados.includes(n)}
                             onChange={(e) =>
                               setEditando({
                                 ...editando,
-                                niveis: e.target.checked
-                                  ? [...editando.niveis, n]
-                                  : editando.niveis.filter((x) => x !== n),
+                                niveisAutorizados: e.target.checked
+                                  ? [...editando.niveisAutorizados, n]
+                                  : editando.niveisAutorizados.filter((x) => x !== n),
                               })
                             }
                           />
@@ -304,246 +295,10 @@ export function SfmOfertasAdmin({
                 </div>
               </div>
 
-              <div className="rounded-lg border p-3 space-y-3">
-                <p className="text-sm font-semibold" style={{ color: '#0f2740' }}>
-                  Ficha espelhada da página de vendas
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1 sm:col-span-2">
-                    <Label htmlFor="sfm-of-promessa">Promessa central em uma frase</Label>
-                    <Input
-                      id="sfm-of-promessa"
-                      value={editando.ficha.promessa}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: { ...editando.ficha, promessa: e.target.value },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="sfm-of-paraquem">Para quem é</Label>
-                    <Textarea
-                      id="sfm-of-paraquem"
-                      rows={2}
-                      value={editando.ficha.paraQuem}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: { ...editando.ficha, paraQuem: e.target.value },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="sfm-of-nao">Para quem não é</Label>
-                    <Textarea
-                      id="sfm-of-nao"
-                      rows={2}
-                      value={editando.ficha.paraQuemNao}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: { ...editando.ficha, paraQuemNao: e.target.value },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="sfm-of-incluido">
-                      O que está incluído (uma linha por item)
-                    </Label>
-                    <Textarea
-                      id="sfm-of-incluido"
-                      rows={3}
-                      value={editando.ficha.incluido.join('\n')}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: {
-                            ...editando.ficha,
-                            incluido: e.target.value.split('\n').filter(Boolean),
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="sfm-of-naoincluido">
-                      O que não está incluído (uma linha por item)
-                    </Label>
-                    <Textarea
-                      id="sfm-of-naoincluido"
-                      rows={3}
-                      value={editando.ficha.naoIncluido.join('\n')}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: {
-                            ...editando.ficha,
-                            naoIncluido: e.target.value.split('\n').filter(Boolean),
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="sfm-of-formato">Formato de entrega e duração</Label>
-                    <Input
-                      id="sfm-of-formato"
-                      value={editando.ficha.formato}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: { ...editando.ficha, formato: e.target.value },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="sfm-of-prereq">Pré-requisitos</Label>
-                    <Input
-                      id="sfm-of-prereq"
-                      value={editando.ficha.preRequisitos}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: { ...editando.ficha, preRequisitos: e.target.value },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="sfm-of-pagto">Formas de pagamento aceitas</Label>
-                    <Input
-                      id="sfm-of-pagto"
-                      value={editando.ficha.formasPagamento || ''}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: { ...editando.ficha, formasPagamento: e.target.value },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="sfm-of-parcelas">Número máximo de parcelas</Label>
-                    <Input
-                      id="sfm-of-parcelas"
-                      type="number"
-                      min="1"
-                      value={editando.ficha.maxParcelas || 1}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: { ...editando.ficha, maxParcelas: Number(e.target.value || 1) },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="sfm-of-desconto">Desconto à vista (quando houver)</Label>
-                    <Input
-                      id="sfm-of-desconto"
-                      value={editando.ficha.descontoVista}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: { ...editando.ficha, descontoVista: e.target.value },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="sfm-of-garantia">Garantia em dias</Label>
-                    <Input
-                      id="sfm-of-garantia"
-                      type="number"
-                      min="0"
-                      value={editando.ficha.garantiaDias}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: { ...editando.ficha, garantiaDias: Number(e.target.value || 0) },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="sfm-of-reembolso">Regras de reembolso</Label>
-                    <Input
-                      id="sfm-of-reembolso"
-                      value={editando.ficha.reembolso}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: { ...editando.ficha, reembolso: e.target.value },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label>Posição na escada de valor</Label>
-                    <Select
-                      value={editando.ficha.posicaoEscada}
-                      onValueChange={(v) =>
-                        setEditando({
-                          ...editando,
-                          ficha: {
-                            ...editando.ficha,
-                            posicaoEscada: v as SfmFichaOfertaTipo['posicaoEscada'],
-                          },
-                        })
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="entrada">Oferta de entrada</SelectItem>
-                        <SelectItem value="principal">Principal</SelectItem>
-                        <SelectItem value="upsell">Upsell</SelectItem>
-                        <SelectItem value="downsell">Downsell</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-1 sm:col-span-2">
-                    <Label htmlFor="sfm-of-fala">Fala oficial do parceiro</Label>
-                    <Textarea
-                      id="sfm-of-fala"
-                      rows={2}
-                      value={editando.ficha.falaOficial}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: { ...editando.ficha, falaOficial: e.target.value },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1 sm:col-span-2">
-                    <Label htmlFor="sfm-of-atencao">
-                      Pontos de atenção (o que o parceiro não pode dizer)
-                    </Label>
-                    <Textarea
-                      id="sfm-of-atencao"
-                      rows={2}
-                      value={editando.ficha.pontosAtencao}
-                      onChange={(e) =>
-                        setEditando({
-                          ...editando,
-                          ficha: { ...editando.ficha, pontosAtencao: e.target.value },
-                        })
-                      }
-                    />
-                  </div>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  O parceiro precisa reproduzir as condições exatamente como descritas na página de
-                  vendas, sem criar condição própria.
-                </p>
-              </div>
+              <SfmFichaEdicao
+                ficha={editando.ficha || sfmFichaPadrao()}
+                onChange={(ficha) => setEditando({ ...editando, ficha })}
+              />
             </div>
           )}
           <DialogFooter>
@@ -555,19 +310,14 @@ export function SfmOfertasAdmin({
         </DialogContent>
       </Dialog>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base" style={{ color: '#0f2740' }}>
-            Visualização da ficha
-          </CardTitle>
-          <p className="text-xs text-muted-foreground">
-            É assim que o parceiro vê a ficha de cada oferta, em modo leitura.
-          </p>
-        </CardHeader>
-        <CardContent>
-          {estado.ofertas.length > 0 ? <SfmFichaOferta oferta={estado.ofertas[0]} /> : null}
-        </CardContent>
-      </Card>
+      {fichaLida && (
+        <SfmFichaLeitura
+          oferta={fichaLida}
+          aberto
+          onFechar={() => setFichaLida(null)}
+          mostrarResumo
+        />
+      )}
     </div>
   )
 }

@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react'
 import { useToast } from '@/hooks/use-toast'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
@@ -13,6 +12,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  // eslint-disable-next-line
 } from '@/components/ui/table'
 import {
   Dialog,
@@ -22,8 +22,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Users, ClipboardList, Eye, Pencil, Download, RefreshCw } from 'lucide-react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { Users, ClipboardList, Eye, Pencil, Download, RefreshCw, Trash2 } from 'lucide-react'
 import {
   Select,
   SelectContent,
@@ -34,26 +43,16 @@ import {
 import { CopiarLinkButton } from '@/components/CopiarLinkButton'
 import { LogoProntidao } from '@/components/prontidao/LogoProntidao'
 import { prontidaoService, ProntidaoRegistro } from '@/services/prontidao'
-import { baixarPdfProntidao, ProntidaoPdfDados } from '@/lib/prontidao-pdf'
-import { PR_WHATSAPP } from '@/lib/prontidao-data'
-import { ExcluirAvaliacaoButton } from '@/components/pesquisa/ExcluirAvaliacaoButton'
-import {
-  BLOCOS,
-  ESCALA_LIKERT,
-  PERGUNTAS,
-  PERGUNTAS_ABERTAS,
-  calcularResultado,
-  formatarNota,
-  faixaDaNota,
-  PR_NAVY,
-  PR_ORANGE,
-} from '@/lib/prontidao-data'
+import { baixarPdfProntidao } from '@/lib/prontidao-pdf'
+import { BLOCOS, ESCALA_LIKERT, PR_NAVY, PR_ORANGE, faixaDe } from '@/lib/prontidao-data'
 
-const STORAGE_KEY = 'prontidao_autosave_v1'
-
-const RESPONDER = 'responder'
 const VISUALIZAR = 'visualizar'
 const EDITAR = 'editar'
+
+/** Nota 0–100 como texto inteiro (mesma escala do resultado público). */
+function formatarNota(nota: number): string {
+  return String(Math.max(0, Math.min(100, Math.round(nota))))
+}
 
 export default function ProntidaoAdmin() {
   const [registros, setRegistros] = useState<ProntidaoRegistro[]>([])
@@ -61,6 +60,7 @@ export default function ProntidaoAdmin() {
   const [selecionado, setSelecionado] = useState<ProntidaoRegistro | null>(null)
   const [modo, setModo] = useState<'visualizar' | 'editar'>(VISUALIZAR)
   const [rascunho, setRascunho] = useState<ProntidaoRegistro | null>(null)
+  const [alvoExclusao, setAlvoExclusao] = useState<ProntidaoRegistro | null>(null)
   const [agregados, setAgregados] = useState<{ media: number; total: number }>({
     media: 0,
     total: 0,
@@ -73,7 +73,8 @@ export default function ProntidaoAdmin() {
       const lista = await prontidaoService.listar()
       setRegistros(lista)
       const total = lista.length
-      const media = total > 0 ? Math.round(lista.reduce((s, r) => s + (r.nota ?? 0), 0) / total) : 0
+      const media =
+        total > 0 ? Math.round(lista.reduce((s, r) => s + (r.pontuacaoFinal ?? 0), 0) / total) : 0
       setAgregados({ media, total })
     } catch (e: any) {
       console.error(e)
@@ -107,12 +108,12 @@ export default function ProntidaoAdmin() {
     if (!selecionado || !rascunho) return
     try {
       const atualizado = await prontidaoService.atualizar(selecionado.id, {
-        nota: rascunho.nota,
         respostas: rascunho.respostas,
-        abertas: rascunho.abertas,
+        respostasAbertas: rascunho.respostasAbertas ?? { gargalos: '', forcas: '', plano90: '' },
       })
       setRegistros((prev) => prev.map((r) => (r.id === atualizado.id ? atualizado : r)))
       setSelecionado(atualizado)
+      setRascunho(atualizado)
       setModo(VISUALIZAR)
       toast({ title: 'Resposta atualizada!' })
     } catch (e: any) {
@@ -124,11 +125,12 @@ export default function ProntidaoAdmin() {
     }
   }
 
-  const excluir = async (id: string) => {
+  const confirmarExclusao = async () => {
+    if (!alvoExclusao) return
     try {
-      await prontidaoService.excluir(id)
-      setRegistros((prev) => prev.filter((r) => r.id !== id))
-      if (selecionado?.id === id) {
+      await prontidaoService.excluir(alvoExclusao.id)
+      setRegistros((prev) => prev.filter((r) => r.id !== alvoExclusao.id))
+      if (selecionado?.id === alvoExclusao.id) {
         setSelecionado(null)
         setRascunho(null)
       }
@@ -139,12 +141,14 @@ export default function ProntidaoAdmin() {
         description: e.message ?? 'Tente novamente.',
         variant: 'destructive',
       })
+    } finally {
+      setAlvoExclusao(null)
     }
   }
 
   const baixarPdf = async (r: ProntidaoRegistro) => {
     try {
-      await baixarPdfProntidao(r)
+      await baixarPdfProntidao({ registro: r })
       toast({ title: 'PDF gerado!' })
     } catch (e: any) {
       toast({
@@ -154,8 +158,6 @@ export default function ProntidaoAdmin() {
       })
     }
   }
-
-  const faixa = (nota: number) => faixaDaNota(nota)
 
   return (
     <div className="space-y-6">
@@ -177,7 +179,7 @@ export default function ProntidaoAdmin() {
             <RefreshCw className={`h-4 w-4 mr-2 ${carregando ? 'animate-spin' : ''}`} />
             Atualizar
           </Button>
-          <CopiarLinkButton path="/prontidao" label="Copiar link /prontidao" />
+          <CopiarLinkButton caminho="/prontidao" label="Copiar link /prontidao" />
         </div>
       </div>
 
@@ -201,7 +203,7 @@ export default function ProntidaoAdmin() {
               Nota média (0–100)
             </CardDescription>
             <CardTitle className="text-3xl" style={{ color: PR_NAVY }}>
-              {agregados.total > 0 ? `${agregados.media}` : '—'}
+              {agregados.total > 0 ? formatarNota(agregados.media) : '—'}
             </CardTitle>
           </CardHeader>
         </Card>
@@ -243,8 +245,8 @@ export default function ProntidaoAdmin() {
                 </TableRow>
               ) : (
                 registros.map((r) => {
-                  const nota = r.nota ?? 0
-                  const f = faixa(nota)
+                  const nota = r.pontuacaoFinal ?? 0
+                  const f = faixaDe(nota)
                   return (
                     <TableRow key={r.id}>
                       <TableCell className="font-medium">{r.nome}</TableCell>
@@ -255,7 +257,7 @@ export default function ProntidaoAdmin() {
                       </TableCell>
                       <TableCell>
                         <Badge style={{ backgroundColor: f.cor }} className="text-white">
-                          {f.rotulo}
+                          {f.classe}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -290,12 +292,15 @@ export default function ProntidaoAdmin() {
                           >
                             <Download className="h-4 w-4" />
                           </Button>
-                          <ExcluirAvaliacaoButton
-                            colecao="v1_prontidao_respostas"
-                            id={r.id}
-                            descricao={`a resposta de ${r.nome}`}
-                            onConfirm={() => excluir(r.id)}
-                          />
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive hover:text-destructive"
+                            aria-label={`Excluir resposta de ${r.nome}`}
+                            onClick={() => setAlvoExclusao(r)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -325,62 +330,93 @@ export default function ProntidaoAdmin() {
                   {modo === EDITAR ? 'Editar resposta' : 'Resposta de'} {selecionado.nome}
                 </DialogTitle>
                 <DialogDescription>
-                  {selecionado.empresa} · {selecionado.whatsapp} ·{' '}
+                  {selecionado.empresa || '—'} · {selecionado.whatsapp || '—'} ·{' '}
                   {selecionado.created
                     ? new Date(selecionado.created).toLocaleDateString('pt-BR')
                     : ''}
                 </DialogDescription>
               </DialogHeader>
 
+              <div className="rounded-md border p-4 space-y-2" style={{ background: '#F4F5F9' }}>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-sm font-medium">Nota final</span>
+                  <span className="text-lg font-extrabold" style={{ color: PR_NAVY }}>
+                    {formatarNota(rascunho.pontuacaoFinal ?? 0)}/100
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-sm font-medium">Faixa</span>
+                  <Badge style={{ backgroundColor: faixaDe(rascunho.pontuacaoFinal ?? 0).cor }}>
+                    {faixaDe(rascunho.pontuacaoFinal ?? 0).classe}
+                  </Badge>
+                </div>
+              </div>
+
               {modo === EDITAR && (
                 <div className="space-y-6">
-                  {(Object.keys(BLOCOS) as (keyof typeof BLOCOS)[]).map((bk) => (
-                    <div key={bk} className="space-y-3">
+                  {BLOCOS.map((bloco) => (
+                    <div key={bloco.id} className="space-y-3">
                       <h4 className="font-semibold" style={{ color: PR_NAVY }}>
-                        {BLOCOS[bk].titulo}
+                        {bloco.nome}
                       </h4>
-                      {PERGUNTAS.filter((p) => p.bloco === bk).map((p) => (
-                        <div key={p.id} className="space-y-1">
-                          <Label htmlFor={`ed-${p.id}`} className="text-sm">
-                            {p.texto}
-                          </Label>
-                          <Select
-                            value={String(rascunho.respostas?.[p.id] ?? '')}
-                            onValueChange={(v) =>
-                              setRascunho({
-                                ...rascunho,
-                                respostas: { ...rascunho.respostas, [p.id]: Number(v) },
-                              })
-                            }
-                          >
-                            <SelectTrigger id={`ed-${p.id}`}>
-                              <SelectValue placeholder="Nota (1–5)" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {ESCALA_LIKERT.map((op) => (
-                                <SelectItem key={op.valor} value={String(op.valor)}>
-                                  {op.valor} — {op.rotulo}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      ))}
+                      {bloco.perguntas.map((texto, i) => {
+                        const chave = `${bloco.id}:${i}`
+                        return (
+                          <div key={chave} className="space-y-1">
+                            <Label htmlFor={`ed-${chave}`} className="text-sm">
+                              {i + 1}. {texto}
+                            </Label>
+                            <Select
+                              value={String(rascunho.respostas?.[chave] ?? '')}
+                              onValueChange={(v) =>
+                                setRascunho({
+                                  ...rascunho,
+                                  respostas: { ...rascunho.respostas, [chave]: Number(v) },
+                                })
+                              }
+                            >
+                              <SelectTrigger id={`ed-${chave}`}>
+                                <SelectValue placeholder="Nota (1–5)" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {ESCALA_LIKERT.map((op) => (
+                                  <SelectItem key={op.valor} value={String(op.valor)}>
+                                    {op.valor} — {op.rotulo}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        )
+                      })}
                     </div>
                   ))}
-                  {PERGUNTAS_ABERTAS.map((ab) => (
-                    <div key={ab.id} className="space-y-1">
-                      <Label htmlFor={`ed-${ab.id}`} className="text-sm">
-                        {ab.texto}
+                  {(
+                    [
+                      ['gargalos', '3 principais gargalos'],
+                      ['forcas', 'Principais forças'],
+                      ['plano90', 'Plano de 90 dias'],
+                    ] as const
+                  ).map(([campo, rotulo]) => (
+                    <div key={campo} className="space-y-1">
+                      <Label htmlFor={`ed-${campo}`} className="text-sm">
+                        {rotulo}
                       </Label>
                       <Textarea
-                        id={`ed-${ab.id}`}
+                        id={`ed-${campo}`}
                         rows={3}
-                        value={rascunho.abertas?.[ab.id] ?? ''}
+                        value={rascunho.respostasAbertas?.[campo] ?? ''}
                         onChange={(e) =>
                           setRascunho({
                             ...rascunho,
-                            abertas: { ...rascunho.abertas, [ab.id]: e.target.value },
+                            respostasAbertas: {
+                              ...(rascunho.respostasAbertas ?? {
+                                gargalos: '',
+                                forcas: '',
+                                plano90: '',
+                              }),
+                              [campo]: e.target.value,
+                            },
                           })
                         }
                       />
@@ -391,29 +427,44 @@ export default function ProntidaoAdmin() {
 
               {modo === VISUALIZAR && (
                 <div className="space-y-6">
-                  {(Object.keys(BLOCOS) as (keyof typeof BLOCOS)[]).map((bk) => (
-                    <div key={bk} className="space-y-2">
+                  {BLOCOS.map((bloco) => (
+                    <div key={bloco.id} className="space-y-2">
                       <h4 className="font-semibold" style={{ color: PR_NAVY }}>
-                        {BLOCOS[bk].titulo}
+                        {bloco.nome} — {formatarNota(rascunho.pontuacaoDimensoes?.[bloco.id] ?? 0)}
+                        /100
                       </h4>
-                      {PERGUNTAS.filter((p) => p.bloco === bk).map((p) => (
-                        <div key={p.id} className="flex justify-between gap-4 text-sm">
-                          <span>{p.texto}</span>
-                          <span
-                            className="font-medium whitespace-nowrap"
-                            style={{ color: PR_ORANGE }}
+                      {bloco.perguntas.map((texto, i) => {
+                        const v = rascunho.respostas?.[`${bloco.id}:${i}`]
+                        return (
+                          <div
+                            key={`${bloco.id}:${i}`}
+                            className="flex justify-between gap-4 text-sm"
                           >
-                            {rascunho.respostas?.[p.id] ?? '—'}/5
-                          </span>
-                        </div>
-                      ))}
+                            <span>
+                              {i + 1}. {texto}
+                            </span>
+                            <span
+                              className="font-medium whitespace-nowrap"
+                              style={{ color: PR_ORANGE }}
+                            >
+                              {v ?? '—'}/5
+                            </span>
+                          </div>
+                        )
+                      })}
                     </div>
                   ))}
-                  {PERGUNTAS_ABERTAS.map((ab) => (
-                    <div key={ab.id} className="space-y-1">
-                      <h5 className="text-sm font-medium">{ab.texto}</h5>
+                  {(
+                    [
+                      ['gargalos', '3 principais gargalos'],
+                      ['forcas', 'Principais forças'],
+                      ['plano90', 'Plano de 90 dias'],
+                    ] as const
+                  ).map(([campo, rotulo]) => (
+                    <div key={campo} className="space-y-1">
+                      <h5 className="text-sm font-medium">{rotulo}</h5>
                       <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                        {rascunho.abertas?.[ab.id] || '—'}
+                        {rascunho.respostasAbertas?.[campo] || '—'}
                       </p>
                     </div>
                   ))}
@@ -453,6 +504,31 @@ export default function ProntidaoAdmin() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Confirmação de exclusão */}
+      <AlertDialog open={!!alvoExclusao} onOpenChange={(open) => !open && setAlvoExclusao(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir esta resposta?</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2">
+                <p>
+                  A resposta de {alvoExclusao?.nome || '—'}
+                  {alvoExclusao?.empresa ? ` (${alvoExclusao.empresa})` : ''} será apagada
+                  permanentemente.
+                </p>
+                <p className="font-medium text-destructive">
+                  Esta ação é permanente e não pode ser desfeita.
+                </p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmarExclusao}>Excluir</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

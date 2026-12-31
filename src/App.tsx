@@ -72,6 +72,12 @@ const RelatoriosEstoquePage = lazy(() =>
 
 const TermometroPublico = lazy(() => import('@/pages/TermometroPublico'))
 const TermometroAdmin = lazy(() => import('@/pages/admin/saas/TermometroAdmin'))
+const SfmAdmin = lazy(() =>
+  import('@/pages/admin/saas/SfmAdmin').then((m) => ({ default: m.SfmAdminPage })),
+)
+const SfmParceiroPage = lazy(() =>
+  import('@/pages/saas/SfmParceiro').then((m) => ({ default: m.SfmParceiroPage })),
+)
 const SaasDashboard = lazy(() => import('@/pages/admin/saas/SaasDashboard'))
 const SaasSettings = lazy(() => import('@/pages/admin/saas/SaasSettings'))
 const SaasResults = lazy(() => import('@/pages/admin/saas/SaasResults'))
@@ -925,6 +931,18 @@ export default function App() {
                   }
                 />
                 <Route path="saas/credits" element={<SaasCreditsAdmin />} />
+                <Route
+                  path="sfm"
+                  element={
+                    <RotaProtegida funcionalidade="saas_diagnosticos">
+                      <SfmAdmin />
+                    </RotaProtegida>
+                  }
+                />
+              </Route>
+
+              <Route element={<Layout />}>
+                <Route path="/parceiro" element={<SfmParceiroPage />} />
               </Route>
 
               <Route

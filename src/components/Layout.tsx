@@ -391,6 +391,13 @@ const menuGroups = [
         roles: ['admin'],
         func: 'saas_diagnosticos',
       },
+      {
+        name: 'Programa de Parceiros',
+        href: '/admin/sfm',
+        icon: Target,
+        roles: ['admin'],
+        func: 'saas_diagnosticos',
+      },
     ],
   },
   {

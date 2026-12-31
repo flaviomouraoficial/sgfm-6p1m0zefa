@@ -1,14 +1,14 @@
 // SFM | Admin: página contêiner. Carrega estado (regras, ofertas, parceiros,
 // links, solicitações, vendas, comissões, lotes, extrato), persiste no
 // PocketBase e distribui para as seções. Exporta/importa JSON.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { toast } from '@/hooks/use-toast'
 import pb from '@/lib/pocketbase/client'
 import { SFM_COLECOES, type SfmEstado } from '@/lib/sfm'
-import { sfmAplicarTransicoesDerivadas, sfmEstadoVazio } from '@/lib/sfm-estado'
+import { sfmAtualizarCarencias, sfmEstadoVazio } from '@/lib/sfm-estado'
 import { sfmCarregarEstado, sfmSalvarRegistro } from '@/services/sfm'
 import { SfmPainelAdmin, SfmLinks } from '@/components/sfm/SfmLinksPainel'
 import { SfmOfertasAdmin, SfmRegras } from '@/components/sfm/SfmOfertasRegras'
@@ -32,10 +32,14 @@ export function SfmAdminPage() {
   const [estado, setEstado] = useState<SfmEstado>(() => sfmEstadoVazio())
   const [carregando, setCarregando] = useState(true)
   const [aba, setAba] = useState('Painel')
+  const regrasIdRef = useRef('')
 
   useEffect(() => {
     sfmCarregarEstado()
-      .then(setEstado)
+      .then(({ estado: carregado, refs }) => {
+        regrasIdRef.current = refs.regrasId || ''
+        setEstado(carregado)
+      })
       .catch(() =>
         toast({ title: 'Não foi possível carregar os dados do programa.', variant: 'destructive' }),
       )
@@ -61,9 +65,12 @@ export function SfmAdminPage() {
           await sfmSalvarRegistro(SFM_COLECOES[lista], item)
         }
       }
-      // Regras: registro único.
-      const regrasId = (novo as unknown as { regrasId?: string }).regrasId || ''
-      await sfmSalvarRegistro(SFM_COLECOES.regras, { ...novo.regras, id: regrasId })
+      // Regras: registro único (o mesmo registro carregado do servidor).
+      const regrasId = await sfmSalvarRegistro(SFM_COLECOES.regras, {
+        ...novo.regras,
+        id: regrasIdRef.current || undefined,
+      })
+      regrasIdRef.current = regrasId
       toast({ title: msg })
     } catch (e) {
       toast({
@@ -76,7 +83,7 @@ export function SfmAdminPage() {
   // Transições derivadas: link vencido e comissão saindo da carência.
   useEffect(() => {
     if (carregando) return
-    const atualizado = sfmAplicarTransicoesDerivadas(estado)
+    const atualizado = sfmAtualizarCarencias(estado)
     if (atualizado !== estado) setEstado(atualizado)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [carregando])

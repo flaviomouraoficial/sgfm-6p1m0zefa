@@ -686,3 +686,34 @@ export function sfmResumoOferta(oferta: SfmOferta): string {
   )
   return linhas.join('\n')
 }
+
+/* ---------- Coleções do PocketBase ---------- */
+
+export const SFM_COLECOES = {
+  regras: 'v1_sfm_regras',
+  ofertas: 'v1_sfm_ofertas',
+  parceiros: 'v1_sfm_parceiros',
+  links: 'v1_sfm_links',
+  solicitacoes: 'v1_sfm_solicitacoes',
+  vendas: 'v1_sfm_vendas',
+  comissoes: 'v1_sfm_comissoes',
+  lotes: 'v1_sfm_lotes',
+  extrato: 'v1_sfm_extrato',
+  ajustes: 'v1_sfm_ajustes',
+} as const
+
+/* ---------- Escopo por nível em texto ---------- */
+
+export function sfmEscopoTexto(nivel: SfmNivel): string {
+  const e = SFM_ESCOPO_NIVEL[nivel]
+  const vende = e.vende.join(', ')
+  const soIndica = e.indica.filter((t) => !e.vende.includes(t))
+  return (
+    'Seu nível ' +
+    nivel +
+    ' comercializa: ' +
+    vende +
+    '.' +
+    (soIndica.length ? ' Apenas indica (sem venda direta): ' + soIndica.join(', ') + '.' : '')
+  )
+}

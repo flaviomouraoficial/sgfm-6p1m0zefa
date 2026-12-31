@@ -8,13 +8,15 @@ import type {
   SfmComissao,
   SfmEstado,
   SfmExtratoItem,
+  SfmNivel,
   SfmOferta,
   SfmParceiro,
+  SfmRegras,
   SfmSituacao,
   SfmSolicitacao,
   SfmVenda,
 } from './sfm'
-import { sfmAgora, sfmAddDias, sfmCalcularVenda, sfmHoje, sfmUid } from './sfm'
+import { sfmAgora, sfmAddDias, sfmCalcularVenda, sfmHoje, sfmRegrasPadrao, sfmUid } from './sfm'
 
 /* ---------- Timeline da solicitação ---------- */
 
@@ -370,7 +372,7 @@ export function sfmParceiroVazio(): SfmParceiro {
 // Compat: estado vazio sem ofertas de exemplo (usado ao montar dados novos).
 export function sfmEstadoVazio(): SfmEstado {
   return {
-    regras: sfmRegrasPadrao(),
+    regras: sfmRegrasPadrao() as SfmRegras,
     ofertas: [],
     parceiros: [],
     links: [],
@@ -387,3 +389,54 @@ export function sfmEstadoVazio(): SfmEstado {
 export function sfmKitLiberado(s: SfmSolicitacao): boolean {
   return s.situacao === 'Recebido'
 }
+
+/* ---------- Criação de pedido pelo parceiro ---------- */
+
+// Monta a solicitação inicial da máquina de estados: nasce "Enviada", com
+// timeline e histórico do envio. Sem venda, comissão ou recebimento: esses
+// só existem depois do admin confirmar o Recebido.
+export function sfmCriarSolicitacao(args: {
+  parceiroId: string
+  ofertaId: string
+  dataPrevista: string
+  valorCents: number
+  forma: string
+  parcelas?: number
+  nomeComprador: string
+  emailComprador: string
+  telefoneComprador: string
+  docComprador?: string
+  empresa?: string
+  obs?: string
+  autor: string
+}): SfmSolicitacao {
+  const agora = sfmAgora()
+  return {
+    id: sfmUid('sc'),
+    parceiroId: args.parceiroId,
+    ofertaId: args.ofertaId,
+    situacao: 'Enviada',
+    dataPrevista: args.dataPrevista,
+    valorCents: args.valorCents,
+    forma: args.forma,
+    parcelas: args.forma === 'Parcelado' ? String(args.parcelas || 1) : '1',
+    compradorNome: args.nomeComprador,
+    compradorEmail: args.emailComprador,
+    compradorTelefone: args.telefoneComprador,
+    compradorDoc: args.docComprador || '',
+    empresa: args.empresa || '',
+    observacoes: args.obs || '',
+    timeline: { Enviada: { data: agora, autor: args.autor } },
+    historico: [
+      {
+        data: agora,
+        acao: 'Pedido enviado pelo parceiro',
+        motivo: args.obs || undefined,
+        autor: args.autor,
+      },
+    ],
+  }
+}
+
+// Compat: nome usado pela área do parceiro para o estado inicial vazio.
+export const sfmEstadoPadrao = sfmEstadoVazio

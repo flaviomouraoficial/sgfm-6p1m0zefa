@@ -185,7 +185,7 @@ export default function ProntidaoPage() {
   function voltarBloco() {
     if (estado.blocoIndex > 0) {
       patch({ blocoIndex: estado.blocoIndex - 1 })
-      agregado
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     } else {
       showStep(1)
     }

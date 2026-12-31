@@ -347,3 +347,20 @@ export async function sfmExcluirParceiro(id: string): Promise<void> {
 export async function sfmExcluirVenda(id: string): Promise<void> {
   await sfmVendasService.excluir(id)
 }
+
+/* ---------- Salvamento genérico por coleção ---------- */
+
+// Upsert de um registro JSON na coleção indicada (valores de SFM_COLECOES).
+// Atualiza quando o item traz id; cria quando não traz.
+export async function sfmSalvarRegistro(
+  colecao: string,
+  item: object & { id?: string },
+): Promise<string> {
+  const { id, ...dados } = item as { id?: string } & Record<string, unknown>
+  if (id) {
+    const r = await pb.collection(colecao).update(id, { dados })
+    return r.id
+  }
+  const r = await pb.collection(colecao).create({ dados })
+  return r.id
+}

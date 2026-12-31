@@ -25,10 +25,11 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { toast } from '@/hooks/use-toast'
 import pb from '@/lib/pocketbase/client'
-import { SfmBadgeSituacao, SfmFichaOferta, SfmTimeline } from '@/components/sfm/SfmShared'
+import { SfmBadgeSituacao, SfmTimeline } from '@/components/sfm/SfmShared'
+import { SfmFichaLeitura } from '@/components/sfm/SfmFicha'
 import {
+  SFM_COLECOES,
   SFM_NIVEL,
-  sfmCalcularVenda,
   sfmEscopoTexto,
   sfmFmtBRL,
   sfmFmtData,
@@ -36,9 +37,8 @@ import {
   type SfmEstado,
   type SfmSolicitacao,
 } from '@/lib/sfm'
-import { sfmCriarSolicitacao, sfmProximoPasso, sfmEstadoPadrao } from '@/lib/sfm-estado'
+import { sfmCriarSolicitacao, sfmEstadoPadrao, sfmProximoPasso } from '@/lib/sfm-estado'
 import { sfmCarregarEstado, sfmSalvarRegistro } from '@/services/sfm'
-import { SFM_COLECOES } from '@/lib/sfm'
 
 const ABAS_PARCEIRO = ['Pedidos de venda', 'Ofertas', 'Conta corrente', 'Regulamento']
 
@@ -92,7 +92,7 @@ export function SfmParceiroPage() {
     if (meuParceiro.status !== 'Ativo') return 'Seu cadastro não está ativo. Fale com a gestão.'
     if (!ofertaSel) return null
     if (!ofertaSel.aceita) return 'A oferta ' + ofertaSel.nome + ' não aceita programa de parceria.'
-    if (!ofertaSel.niveis.includes(meuParceiro.nivel)) {
+    if (!ofertaSel.niveisAutorizados.includes(meuParceiro.nivel)) {
       return (
         'A oferta ' +
         ofertaSel.nome +
@@ -118,7 +118,7 @@ export function SfmParceiroPage() {
         s.parceiroId === meuParceiro.id &&
         s.ofertaId === ofertaSel.id &&
         s.valorCents === valorCents &&
-        (s.emailComprador || '').toLowerCase() === form.emailComprador.trim().toLowerCase() &&
+        (s.compradorEmail || '').toLowerCase() === form.emailComprador.trim().toLowerCase() &&
         (s.created || '').slice(0, 10) >= dLimite &&
         s.situacao !== 'Recusada' &&
         s.situacao !== 'Cancelada',
@@ -516,7 +516,9 @@ export function SfmParceiroPage() {
       {aba === 'Ofertas' && (
         <div className="space-y-4">
           {estado.ofertas
-            .filter((o) => o.aceita && meuParceiro && o.niveis.includes(meuParceiro.nivel))
+            .filter(
+              (o) => o.aceita && meuParceiro && o.niveisAutorizados.includes(meuParceiro.nivel),
+            )
             .map((o) => (
               <Card key={o.id}>
                 <CardHeader className="pb-2">
@@ -539,7 +541,7 @@ export function SfmParceiroPage() {
               </Card>
             ))}
           {estado.ofertas.filter(
-            (o) => o.aceita && meuParceiro && o.niveis.includes(meuParceiro.nivel),
+            (o) => o.aceita && meuParceiro && o.niveisAutorizados.includes(meuParceiro.nivel),
           ).length === 0 && (
             <p className="rounded-lg border border-dashed px-3 py-8 text-center text-sm text-muted-foreground">
               Nenhuma oferta autorizada para o seu nível ainda. Fale com a gestão.
@@ -633,28 +635,18 @@ export function SfmParceiroPage() {
         </Card>
       )}
 
-      <Dialog open={!!ficha} onOpenChange={(o) => !o && setFicha(null)}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Ficha da oferta</DialogTitle>
-          </DialogHeader>
-          {(() => {
-            const o = estado.ofertas.find((x) => x.id === ficha)
-            if (!o) return null
-            return <SfmFichaOferta oferta={o} leitura />
-          })()}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setFicha(null)}>
-              Fechar
-            </Button>
-            {ficha && (
-              <Button variant="outline" onClick={() => copiarResumo(ficha)}>
-                Copiar resumo da oferta
-              </Button>
-            )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {(() => {
+        const o = estado.ofertas.find((x) => x.id === ficha)
+        if (!o) return null
+        return (
+          <SfmFichaLeitura
+            oferta={o}
+            aberto={!!ficha}
+            onFechar={() => setFicha(null)}
+            mostrarResumo
+          />
+        )
+      })()}
     </div>
   )
 }
